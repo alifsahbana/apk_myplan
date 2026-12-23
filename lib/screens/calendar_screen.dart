@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
+import '../core/motion_system.dart';
 import '../providers/task_provider.dart';
 import '../providers/language_provider.dart';
 import '../l10n/app_localizations.dart';
@@ -550,7 +551,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => TaskDetailScreen(task: task)),
+              AppMotion.sharedDetailRoute(TaskDetailScreen(task: task)),
             );
           },
           child: Padding(

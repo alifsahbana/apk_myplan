@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/motion_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/language_provider.dart';
@@ -23,7 +24,7 @@ Future<void> showAddCategoryDialog(
   BuildContext context, {
   ValueChanged<CategoryModel>? onCreated,
 }) {
-  return showDialog<void>(
+  return AppMotion.showAppDialog<void>(
     context: context,
     builder: (ctx) => _AddCategoryDialog(onCreated: onCreated),
   );

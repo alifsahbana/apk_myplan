@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/motion_system.dart';
 import '../providers/task_provider.dart';
 import '../providers/language_provider.dart';
 import '../features/auth/providers/auth_provider.dart';
@@ -519,10 +520,8 @@ class ProfileScreen extends StatelessWidget {
 
   void _showAvatarPickerSheet(BuildContext context, String lang) {
     final isEn = lang == 'en';
-    showModalBottomSheet(
+    AppMotion.showAppBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Consumer<TaskProvider>(
           builder: (context, taskProv, _) {
@@ -1004,7 +1003,7 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _confirmSignOut(BuildContext context, AuthProvider authProv, String lang) async {
     final isEn = lang == 'en';
-    final confirmed = await showDialog<bool>(
+    final confirmed = await AppMotion.showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1050,7 +1049,7 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _confirmDeleteAccount(BuildContext context, AuthProvider authProv, String lang) async {
     final isEn = lang == 'en';
-    final confirmed = await showDialog<bool>(
+    final confirmed = await AppMotion.showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1099,7 +1098,7 @@ class ProfileScreen extends StatelessWidget {
   // ─── Modal Dialog: Tentang MyPlan & Tim Pengembang ───
 
   void _showAboutDialog(BuildContext context, String lang) {
-    showDialog(
+    AppMotion.showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -1291,7 +1290,7 @@ class ProfileScreen extends StatelessWidget {
     String selectedColor = cat.colorHex;
     String? errorMessage;
 
-    showDialog(
+    AppMotion.showAppDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -1386,7 +1385,7 @@ class ProfileScreen extends StatelessWidget {
 
   void _confirmDeleteCategory(BuildContext context, CategoryModel cat) {
     final lang = context.read<LanguageProvider>().currentLocale;
-    showDialog(
+    AppMotion.showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1442,7 +1441,7 @@ class ProfileScreen extends StatelessWidget {
 
       if (!context.mounted) return;
 
-      showDialog(
+      AppMotion.showAppDialog(
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -2022,10 +2021,8 @@ class ProfileScreen extends StatelessWidget {
     _AchievementItemData item,
     String lang,
   ) {
-    showModalBottomSheet(
+    AppMotion.showAppBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         final percent = (item.progressRatio * 100).toInt();
 

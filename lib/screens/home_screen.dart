@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
+import '../core/motion_system.dart';
 import '../providers/task_provider.dart';
 import '../providers/language_provider.dart';
 import '../l10n/app_localizations.dart';
@@ -443,7 +444,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 8),
 
-                      // Gradient Progress Track
+                      // Animated Gradient Progress Track
                       Container(
                         height: 8,
                         width: double.infinity,
@@ -451,9 +452,17 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: AppColors.surfaceBlueTint,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: percent.clamp(0.0, 1.0),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0.0, end: percent.clamp(0.0, 1.0)),
+                          duration: AppMotion.effectiveDuration(context, AppMotion.detail),
+                          curve: AppMotion.enter,
+                          builder: (context, animValue, child) {
+                            return FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: animValue,
+                              child: child,
+                            );
+                          },
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
@@ -799,19 +808,30 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  if (_isCompletedExpanded)
-                    ...completedTasks.map((task) => _buildTaskRow(task, taskProv, isDone: true, lang: lang)),
+                  // ─── Collapsible Selesai Section (Smooth AnimatedSize) ───
+                  AnimatedSize(
+                    duration: AppMotion.effectiveDuration(context, AppMotion.dialog),
+                    curve: AppMotion.material,
+                    child: _isCompletedExpanded
+                        ? Column(
+                            children: completedTasks
+                                .map((task) => _buildTaskRow(task, taskProv, isDone: true, lang: lang))
+                                .toList(),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               ],
             ),
           ),
 
-          // ─── Floating Action Button (+) ───
+          // ─── Floating Action Button (+) with PressScaleTap ───
           Positioned(
             right: 20,
             bottom: 20,
-            child: GestureDetector(
+            child: PressScaleTap(
               onTap: widget.onAddTask,
+              pressedScale: 0.93,
               child: Container(
                 width: 56,
                 height: 56,
@@ -1027,8 +1047,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final subDone = task.subtasks.where((s) => s.isCompleted).length;
     final subTotal = task.subtasks.length;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+    return PressScaleTap(
+      pressedScale: 0.985,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
         color: isDone ? Colors.white.withValues(alpha: 0.85) : Colors.white,
@@ -1337,16 +1359,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 
   /// Bottom sheet untuk melihat, mempublikasikan, atau menghapus Draft Tugas
   void _showDraftsSheet(BuildContext context, String lang) {
     final isEn = lang == 'en';
-    showModalBottomSheet(
+    AppMotion.showAppBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Consumer<TaskProvider>(
           builder: (context, taskProv, _) {

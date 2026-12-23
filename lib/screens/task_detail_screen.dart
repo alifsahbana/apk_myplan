@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/motion_system.dart';
 import '../providers/task_provider.dart';
 import '../providers/language_provider.dart';
 import '../models/models.dart';
@@ -106,10 +107,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     String editCatId = _task.listId;
     String? editRecurrence = _task.recurrenceRule;
 
-    showModalBottomSheet(
+    AppMotion.showAppBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
           final categories = taskProv.categories;
@@ -366,7 +365,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   }
 
   void _deleteTask() {
-    showDialog(
+    AppMotion.showAppDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(

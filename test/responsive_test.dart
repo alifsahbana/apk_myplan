@@ -19,6 +19,7 @@ import 'package:apk_myplant/screens/add_task_modal.dart';
 import 'package:apk_myplant/screens/calendar_screen.dart';
 import 'package:apk_myplant/screens/home_screen.dart';
 import 'package:apk_myplant/screens/profile_screen.dart';
+import 'package:apk_myplant/screens/splash_screen.dart';
 import 'package:apk_myplant/theme/app_theme.dart';
 
 void main() {
@@ -76,6 +77,10 @@ void main() {
           ),
         );
       }
+
+      // 0. SplashScreen
+      await tester.pumpWidget(wrap(const SplashScreen()));
+      await tester.pump(const Duration(milliseconds: 250));
 
       // 1. HomeScreen
       await tester.pumpWidget(wrap(HomeScreen(onAddTask: () {}, onTaskTapped: (_) {})));

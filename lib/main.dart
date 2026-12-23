@@ -83,9 +83,7 @@ void main() async {
     },
   );
 
-  // Pulihkan sesi autentikasi secara asinkron tanpa menghambat tampilan awal (Guest-First)
-  authProvider.initializeSession();
-
+  // Sesi autentikasi dipulihkan oleh SplashScreen secara paralel dengan animasi logo
   runApp(MyPlanApp(
     database: database,
     taskRepository: taskRepo,

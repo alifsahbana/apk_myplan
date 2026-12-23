@@ -4,14 +4,17 @@ import 'package:provider/provider.dart';
 
 import '../providers/language_provider.dart';
 import '../providers/task_provider.dart';
+import '../features/auth/providers/auth_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../screens/splash_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/task_detail_screen.dart';
 import '../screens/add_task_modal.dart';
 import '../models/models.dart';
+import 'motion_system.dart';
 
 /// MyPlan App Router configuration
 /// 
@@ -23,8 +26,20 @@ import '../models/models.dart';
 /// - /task/:id - Task Detail
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
     routes: [
+      // Splash Screen (tampil sekali saat cold start, lalu Fade Through ke Beranda)
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        pageBuilder: (context, state) => AppMotion.fadeThroughPage(
+          key: state.pageKey,
+          child: SplashScreen(
+            onInitialize: () => context.read<AuthProvider>().initializeSession(),
+          ),
+        ),
+      ),
+
       // Shell route for bottom navigation
       ShellRoute(
         builder: (context, state, child) {
@@ -34,7 +49,8 @@ class AppRouter {
           GoRoute(
             path: '/',
             name: 'home',
-            pageBuilder: (context, state) => NoTransitionPage(
+            pageBuilder: (context, state) => AppMotion.fadeThroughPage(
+              key: state.pageKey,
               child: HomeScreen(
                 onAddTask: () => _showAddTaskModal(context),
                 onTaskTapped: (task) => _navigateToTaskDetail(context, task),
@@ -44,34 +60,38 @@ class AppRouter {
           GoRoute(
             path: '/calendar',
             name: 'calendar',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: CalendarScreen(),
+            pageBuilder: (context, state) => AppMotion.fadeThroughPage(
+              key: state.pageKey,
+              child: const CalendarScreen(),
             ),
           ),
           GoRoute(
             path: '/profile',
             name: 'profile',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: ProfileScreen(),
+            pageBuilder: (context, state) => AppMotion.fadeThroughPage(
+              key: state.pageKey,
+              child: const ProfileScreen(),
             ),
           ),
         ],
       ),
       
-      // Task detail route (outside shell, has its own scaffold)
+      // Task detail route (Shared-Axis / Detail transition + reverse on back)
       GoRoute(
         path: '/task/:id',
         name: 'task-detail',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final taskId = state.pathParameters['id']!;
-          // Will load task from database
-          return TaskDetailScreen(
-            task: TaskModel(
-              taskId: taskId,
-              userId: 'user-default',
-              title: 'Loading...',
-              energyLevel: EnergyLevel.medium,
-              date: DateTime.now(),
+          return AppMotion.sharedDetailPage(
+            key: state.pageKey,
+            child: TaskDetailScreen(
+              task: TaskModel(
+                taskId: taskId,
+                userId: 'user-default',
+                title: 'Loading...',
+                energyLevel: EnergyLevel.medium,
+                date: DateTime.now(),
+              ),
             ),
           );
         },
@@ -86,10 +106,8 @@ class AppRouter {
 
   static void _showAddTaskModal(BuildContext context) {
     final activeUid = context.read<TaskProvider>().activeUid;
-    showModalBottomSheet(
+    AppMotion.showAppBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => AddTaskModal(initialUserId: activeUid),
     );
   }

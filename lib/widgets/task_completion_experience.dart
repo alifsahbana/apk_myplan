@@ -1,8 +1,9 @@
-﻿import 'dart:math';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../core/motion_system.dart';
 import '../models/models.dart';
 import '../providers/task_provider.dart';
 import '../providers/language_provider.dart';
@@ -72,7 +73,7 @@ class TaskCompletionExperience {
     BuildContext context,
     TaskModel task,
   ) {
-    return showDialog<bool>(
+    return AppMotion.showAppDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.45),
@@ -86,7 +87,7 @@ class TaskCompletionExperience {
     TaskModel task,
   ) {
     final lang = context.read<LanguageProvider>().currentLocale;
-    return showDialog<bool>(
+    return AppMotion.showAppDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.35),
@@ -131,7 +132,7 @@ class TaskCompletionExperience {
     required double todayPercent,
     required bool targetMet,
   }) {
-    return showDialog<void>(
+    return AppMotion.showAppDialog<void>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.5),
