@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/task_provider.dart';
@@ -25,6 +26,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   final TextEditingController _newSubtaskController = TextEditingController();
   bool _isAddingSubtask = false;
 
+  // Focus Timer (Pomodoro ringan)
+  Timer? _focusTimer;
+  int _focusTotalSeconds = 25 * 60;
+  int _focusRemainingSeconds = 25 * 60;
+  bool _isFocusRunning = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,9 +41,294 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   @override
   void dispose() {
+    _focusTimer?.cancel();
     _notesController.dispose();
     _newSubtaskController.dispose();
     super.dispose();
+  }
+
+  void _setFocusMinutes(int minutes) {
+    _focusTimer?.cancel();
+    setState(() {
+      _isFocusRunning = false;
+      _focusTotalSeconds = minutes * 60;
+      _focusRemainingSeconds = minutes * 60;
+    });
+  }
+
+  void _toggleFocusTimer() {
+    if (_isFocusRunning) {
+      _focusTimer?.cancel();
+      setState(() => _isFocusRunning = false);
+      return;
+    }
+    setState(() => _isFocusRunning = true);
+    _focusTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_focusRemainingSeconds <= 1) {
+        timer.cancel();
+        setState(() {
+          _focusRemainingSeconds = 0;
+          _isFocusRunning = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.read<LanguageProvider>().currentLocale == 'en'
+                  ? 'Focus session complete! Great work.'
+                  : 'Sesi fokus selesai! Kerja bagus.',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        setState(() => _focusRemainingSeconds--);
+      }
+    });
+  }
+
+  String _formatTimer(int totalSeconds) {
+    final m = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final s = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  void _showEditTaskSheet(BuildContext context, String lang) {
+    final isEn = lang == 'en';
+    final taskProv = context.read<TaskProvider>();
+    final titleCtrl = TextEditingController(text: _task.title);
+    EnergyLevel editEnergy = _task.energyLevel;
+    DateTime editDate = _task.date;
+    TimeOfDay? editTime = _task.startTime;
+    String editCatId = _task.listId;
+    String? editRecurrence = _task.recurrenceRule;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final categories = taskProv.categories;
+          return Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFCBD5E1),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      isEn ? 'Edit Task' : 'Edit Tugas',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: titleCtrl,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.tr('taskTitle', lang),
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      AppLocalizations.tr('taskCategory', lang),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 8),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: categories.map((cat) {
+                          final selected = editCatId == cat.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(cat.name),
+                              selected: selected,
+                              selectedColor: cat.colorValue,
+                              labelStyle: TextStyle(
+                                color: selected ? Colors.white : AppColors.textPrimary,
+                                fontSize: 12.5,
+                              ),
+                              onSelected: (_) => setModalState(() => editCatId = cat.id),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      AppLocalizations.tr('energyLevel', lang),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        for (final entry in [
+                          (EnergyLevel.high, AppLocalizations.tr('highFocus', lang)),
+                          (EnergyLevel.medium, AppLocalizations.tr('medium', lang)),
+                          (EnergyLevel.chill, AppLocalizations.tr('chill', lang)),
+                        ])
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 3),
+                              child: ChoiceChip(
+                                label: Text(
+                                  entry.$2,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: editEnergy == entry.$1 ? Colors.white : AppColors.textPrimary,
+                                  ),
+                                ),
+                                selected: editEnergy == entry.$1,
+                                selectedColor: AppColors.secondaryDarkBlue,
+                                onSelected: (_) => setModalState(() => editEnergy = entry.$1),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showDatePicker(
+                                context: ctx,
+                                initialDate: editDate,
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime(2035),
+                              );
+                              if (picked != null) {
+                                setModalState(() => editDate = picked);
+                              }
+                            },
+                            icon: const Icon(Icons.calendar_today_rounded, size: 15),
+                            label: Text('${editDate.day}/${editDate.month}/${editDate.year}'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showTimePicker(
+                                context: ctx,
+                                initialTime: editTime ?? TimeOfDay.now(),
+                              );
+                              if (picked != null) {
+                                setModalState(() => editTime = picked);
+                              }
+                            },
+                            icon: const Icon(Icons.access_time_rounded, size: 15),
+                            label: Text(
+                              editTime != null
+                                  ? '${editTime!.hour.toString().padLeft(2, '0')}:${editTime!.minute.toString().padLeft(2, '0')}'
+                                  : '--:--',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      isEn ? 'Repeat' : 'Pengulangan',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        for (final rep in [
+                          (null, isEn ? 'Once' : 'Sekali'),
+                          ('daily', isEn ? 'Daily' : 'Harian'),
+                          ('weekly', isEn ? 'Weekly' : 'Mingguan'),
+                        ])
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 3),
+                              child: ChoiceChip(
+                                label: Text(
+                                  rep.$2,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: editRecurrence == rep.$1 ? Colors.white : AppColors.textPrimary,
+                                  ),
+                                ),
+                                selected: editRecurrence == rep.$1,
+                                selectedColor: AppColors.brandBlue,
+                                onSelected: (_) => setModalState(() => editRecurrence = rep.$1),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          final newTitle = titleCtrl.text.trim();
+                          if (newTitle.isEmpty) return;
+                          final cat = categories.firstWhere(
+                            (c) => c.id == editCatId,
+                            orElse: () => categories.first,
+                          );
+                          await taskProv.updateTaskDetails(
+                            taskId: _task.taskId,
+                            title: newTitle,
+                            energyLevel: editEnergy,
+                            date: editDate,
+                            startTime: editTime,
+                            listId: cat.id,
+                            categoryName: cat.name,
+                            categoryColor: cat.colorHex,
+                            recurrenceRule: editRecurrence,
+                          );
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        },
+                        child: Text(AppLocalizations.tr('save', lang)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   void _addNewSubtask() {
@@ -158,6 +450,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.edit_outlined,
+              color: AppColors.secondaryDarkBlue,
+            ),
+            tooltip: lang == 'en' ? 'Edit task' : 'Edit tugas',
+            onPressed: () => _showEditTaskSheet(context, lang),
+          ),
           IconButton(
             icon: const Icon(
               Icons.delete_outline,
@@ -408,6 +708,100 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       ),
                     ),
                   ],
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // ─── Mode Fokus (Pomodoro Timer Ringan) ───
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.timer_outlined, size: 18, color: AppColors.secondaryDarkBlue),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          lang == 'en' ? 'Focus Timer' : 'Mode Fokus',
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _formatTimer(_focusRemainingSeconds),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.secondaryDarkBlue,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      for (final mins in [25, 15, 5]) ...[
+                        GestureDetector(
+                          onTap: () => _setFocusMinutes(mins),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            margin: const EdgeInsets.only(right: 6),
+                            decoration: BoxDecoration(
+                              color: _focusTotalSeconds == mins * 60
+                                  ? AppColors.surfaceBlueTint
+                                  : AppColors.surfaceSoft,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: _focusTotalSeconds == mins * 60
+                                    ? AppColors.brandBlue
+                                    : AppColors.border,
+                              ),
+                            ),
+                            child: Text(
+                              '${mins}m',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: _focusTotalSeconds == mins * 60
+                                    ? AppColors.secondaryDarkBlue
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
+                      ElevatedButton.icon(
+                        onPressed: _toggleFocusTimer,
+                        icon: Icon(
+                          _isFocusRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          _isFocusRunning
+                              ? (lang == 'en' ? 'Pause' : 'Jeda')
+                              : (lang == 'en' ? 'Start' : 'Mulai'),
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isFocusRunning ? AppColors.brandBlue : AppColors.secondaryDarkBlue,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

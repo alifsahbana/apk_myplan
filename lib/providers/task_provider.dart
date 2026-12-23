@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:apk_myplant/core/services/notification_service.dart';
 import 'package:apk_myplant/database/app_database.dart';
 import 'package:apk_myplant/features/gamification/domain/gamification_service.dart';
 import 'package:apk_myplant/features/sync/data/cloud_sync_service.dart';
@@ -22,6 +23,7 @@ class TaskProvider extends ChangeNotifier {
   final List<CategoryModel> _categories = [];
   String _selectedCategoryFilter = 'all'; // 'all' or category id (e.g. 'cat-kuliah')
   String _selectedEnergyFilter = 'all'; // 'all', 'high', 'medium', 'chill'
+  String _searchQuery = '';
   DailyRecord? _todayRecord;
 
   String get activeUid => _activeUid;
@@ -32,6 +34,7 @@ class TaskProvider extends ChangeNotifier {
   String get selectedCategoryFilter => _selectedCategoryFilter;
   String get selectedEnergyFilter => _selectedEnergyFilter;
   String get selectedFilter => _selectedEnergyFilter; // Backwards compatibility
+  String get searchQuery => _searchQuery;
   DailyRecord? get todayRecord => _todayRecord;
 
   // Statistik keterlambatan dan penyelesaian
@@ -123,14 +126,24 @@ class TaskProvider extends ChangeNotifier {
     setEnergyFilter(filter);
   }
 
-  /// Evaluasi filter dengan logika AND: Kategori AND Tingkat Energi
+  void setSearchQuery(String query) {
+    _searchQuery = query.trim();
+    notifyListeners();
+  }
+
+  /// Evaluasi filter dengan logika AND: Kategori AND Tingkat Energi AND Pencarian
   bool matchesFilter(TaskModel t) {
     final matchesCat = _selectedCategoryFilter == 'all' || t.listId == _selectedCategoryFilter;
     final matchesEnergy = _selectedEnergyFilter == 'all' ||
         (_selectedEnergyFilter == 'high' && t.energyLevel == EnergyLevel.high) ||
         (_selectedEnergyFilter == 'medium' && t.energyLevel == EnergyLevel.medium) ||
         (_selectedEnergyFilter == 'chill' && t.energyLevel == EnergyLevel.chill);
-    return matchesCat && matchesEnergy;
+    final q = _searchQuery.toLowerCase();
+    final matchesSearch = q.isEmpty ||
+        t.title.toLowerCase().contains(q) ||
+        t.notes.toLowerCase().contains(q) ||
+        t.categoryName.toLowerCase().contains(q);
+    return matchesCat && matchesEnergy && matchesSearch;
   }
 
   List<TaskModel> get filteredTasks {
@@ -533,6 +546,7 @@ class TaskProvider extends ChangeNotifier {
         categoryColor: cat.colorHex,
         completedAt: dbTask.completedAt,
         isDraft: dbTask.isDraft,
+        recurrenceRule: dbTask.recurrenceRule,
         subtasks: dbSubtasks
             .map((s) => SubTaskModel(
                   subtaskId: s.id,
@@ -760,10 +774,12 @@ class TaskProvider extends ChangeNotifier {
             scheduledTime: Value(timeStr),
             priority: Value(priority),
             status: Value(task.isCompleted ? 'completed' : 'pending'),
+            recurrenceRule: Value(task.recurrenceRule),
             completedAt: Value(task.completedAt),
           ),
         );
         await _syncTaskById(task.taskId);
+        await NotificationService.instance.scheduleTaskReminder(task);
 
         for (int i = 0; i < task.subtasks.length; i++) {
           final s = task.subtasks[i];
@@ -865,6 +881,7 @@ class TaskProvider extends ChangeNotifier {
             ),
           );
           await _syncTaskById(taskId);
+          await NotificationService.instance.cancelTaskReminder(taskId);
 
           if (_gamificationService != null) {
             final dateStr = TaskRepository.formatDate(task.date);
@@ -910,11 +927,47 @@ class TaskProvider extends ChangeNotifier {
           ),
         );
         await _syncTaskById(taskId);
+        if (newCompleted) {
+          await NotificationService.instance.cancelTaskReminder(taskId);
+        } else {
+          await NotificationService.instance.scheduleTaskReminder(task);
+        }
 
 
         if (newCompleted) {
           // Berikan XP (10 XP idempoten)
           await _gamificationService?.onTaskCompleted(taskId);
+
+          // Jika tugas berulang ('daily' / 'weekly'), buat jadwal berikutnya secara otomatis
+          if (task.recurrenceRule == 'daily' || task.recurrenceRule == 'weekly') {
+            final daysToAdd = task.recurrenceRule == 'daily' ? 1 : 7;
+            final nextDate = DateTime(task.date.year, task.date.month, task.date.day + daysToAdd);
+            final nextTaskId = 't_${DateTime.now().millisecondsSinceEpoch}_rec';
+            final nextTask = TaskModel(
+              taskId: nextTaskId,
+              userId: _activeUid,
+              title: task.title,
+              energyLevel: task.energyLevel,
+              date: nextDate,
+              startTime: task.startTime,
+              notes: task.notes,
+              listId: task.listId,
+              categoryName: task.categoryName,
+              categoryColor: task.categoryColor,
+              recurrenceRule: task.recurrenceRule,
+              subtasks: task.subtasks
+                  .asMap()
+                  .entries
+                  .map((e) => SubTaskModel(
+                        subtaskId: 'st_${nextTaskId}_${e.key}',
+                        taskId: nextTaskId,
+                        title: e.value.title,
+                        isCompleted: false,
+                      ))
+                  .toList(),
+            );
+            await addTask(nextTask);
+          }
         }
 
         // Update catatan streak 70%
@@ -1014,6 +1067,62 @@ class TaskProvider extends ChangeNotifier {
         await _syncSubtaskById(subId);
       } catch (e) {
         debugPrint('Error adding subtask: $e');
+      }
+    }
+  }
+
+  /// Update detail tugas lengkap (judul, kategori, energi, tanggal, jam, pengulangan)
+  Future<void> updateTaskDetails({
+    required String taskId,
+    required String title,
+    required EnergyLevel energyLevel,
+    required DateTime date,
+    TimeOfDay? startTime,
+    required String listId,
+    required String categoryName,
+    required String categoryColor,
+    String? recurrenceRule,
+  }) async {
+    final idx = _tasks.indexWhere((t) => t.taskId == taskId);
+    if (idx == -1) return;
+
+    final task = _tasks[idx];
+    task.title = title;
+    task.energyLevel = energyLevel;
+    task.date = date;
+    task.startTime = startTime;
+    task.listId = listId;
+    task.categoryName = categoryName;
+    task.categoryColor = categoryColor;
+    task.recurrenceRule = recurrenceRule;
+    notifyListeners();
+
+    if (_database != null) {
+      try {
+        final dateStr = TaskRepository.formatDate(date);
+        String? timeStr;
+        if (startTime != null) {
+          timeStr = '${startTime.hour.toString().padLeft(2, '0')}:${startTime.minute.toString().padLeft(2, '0')}';
+        }
+        String priority = 'medium';
+        if (energyLevel == EnergyLevel.high) priority = 'high';
+        if (energyLevel == EnergyLevel.chill) priority = 'low';
+
+        await (_database.update(_database.tasks)..where((t) => t.id.equals(taskId))).write(
+          TasksCompanion(
+            title: Value(title),
+            priority: Value(priority),
+            scheduledDate: Value(dateStr),
+            scheduledTime: Value(timeStr),
+            listId: Value(listId),
+            recurrenceRule: Value(recurrenceRule),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        await _syncTaskById(taskId);
+        await NotificationService.instance.scheduleTaskReminder(task);
+      } catch (e) {
+        debugPrint('Error updating task details: $e');
       }
     }
   }

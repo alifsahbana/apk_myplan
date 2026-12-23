@@ -941,6 +941,20 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: authProv.isLoading
+                  ? null
+                  : () => _confirmDeleteAccount(context, authProv, lang),
+              icon: const Icon(Icons.delete_forever_outlined, size: 15, color: Color(0xFFC53D4B)),
+              label: Text(
+                isEn ? 'Delete Account & Cloud Data' : 'Hapus Akun & Data Cloud',
+                style: const TextStyle(fontSize: 11.5, color: Color(0xFFC53D4B), fontWeight: FontWeight.w500),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -1027,6 +1041,54 @@ class ProfileScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             isEn ? 'Signed out. Switched to Guest mode.' : 'Berhasil keluar. Kembali ke mode Tamu.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context, AuthProvider authProv, String lang) async {
+    final isEn = lang == 'en';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(isEn ? 'Delete Account Permanently?' : 'Hapus Akun Permanen?'),
+        content: Text(
+          isEn
+              ? 'Your Google account data, tasks, drafts, XP, and streaks stored in Cloud Firestore will be permanently deleted.'
+              : 'Seluruh data akun Anda di Cloud Firestore (tugas, draft, kategori, XP, dan streak) akan dihapus secara permanen dan tidak bisa dikembalikan.',
+          style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(isEn ? 'Cancel' : 'Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFC53D4B),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: Text(isEn ? 'Delete Forever' : 'Hapus Permanen'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      final ok = await authProv.deleteAccount();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? (isEn ? 'Account and cloud data deleted.' : 'Akun dan data cloud berhasil dihapus.')
+                : (authProv.errorMessage ?? (isEn ? 'Failed to delete account.' : 'Gagal menghapus akun.')),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -1366,7 +1428,7 @@ class ProfileScreen extends StatelessWidget {
     final categories = taskProv.categories;
 
     try {
-      final file = await ReportExportService.saveReportToFile(
+      final exportedPathOrName = await ReportExportService.exportReportFile(
         user: user,
         tasks: tasks,
         categories: categories,
@@ -1422,7 +1484,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '${lang == 'en' ? 'Saved to:' : 'Tersimpan di:'} ${file.path.split('/').last.split('\\').last}',
+                          '${lang == 'en' ? 'Exported:' : 'File:'} ${exportedPathOrName.split('/').last.split('\\').last}',
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

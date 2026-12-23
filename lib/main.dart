@@ -15,12 +15,14 @@ import 'providers/language_provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'providers/task_provider.dart';
 import 'core/app_router.dart';
+import 'core/services/notification_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
   await initializeDateFormatting('en_US', null);
+  await NotificationService.instance.initialize();
 
   // Initialize Firebase (Web memakai FirebaseOptions resmi, Android memakai google-services.json)
   bool firebaseAvailable = false;

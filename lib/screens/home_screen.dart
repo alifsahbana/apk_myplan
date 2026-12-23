@@ -30,6 +30,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isCompletedExpanded = true;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -492,7 +499,41 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
+
+                // ─── Search Bar (Minimalist) ───
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (val) => taskProv.setSearchQuery(val),
+                    style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: lang == 'en'
+                          ? 'Search tasks, notes, or categories...'
+                          : 'Cari tugas, catatan, atau kategori...',
+                      hintStyle: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.search_rounded, size: 19, color: AppColors.textMuted),
+                      suffixIcon: taskProv.searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                              onPressed: () {
+                                _searchController.clear();
+                                taskProv.setSearchQuery('');
+                              },
+                            )
+                          : null,
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
 
                 // ─── Filter Baris 1: Kategori (Dinamis dari Database) ───
                 SingleChildScrollView(
@@ -1203,8 +1244,33 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ],
                                 ),
-                              )
-                            else if (task.energyLevel == EnergyLevel.medium)
+                              ),
+                            if (task.recurrenceRule == 'daily' || task.recurrenceRule == 'weekly')
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceSoft,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.repeat_rounded, size: 11, color: AppColors.brandBlue),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      task.recurrenceRule == 'daily'
+                                          ? (lang == 'en' ? 'Daily' : 'Harian')
+                                          : (lang == 'en' ? 'Weekly' : 'Mingguan'),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.secondaryDarkBlue,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (task.energyLevel == EnergyLevel.medium)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                                 decoration: BoxDecoration(

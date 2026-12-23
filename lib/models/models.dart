@@ -88,6 +88,7 @@ class TaskModel {
   String categoryColor;
   DateTime? completedAt;
   bool isDraft;
+  String? recurrenceRule; // null, 'daily', 'weekly'
 
   TaskModel({
     required this.taskId,
@@ -105,6 +106,7 @@ class TaskModel {
     this.categoryColor = '#42BCEB',
     this.completedAt,
     this.isDraft = false,
+    this.recurrenceRule,
   }) : subtasks = subtasks ?? [];
 
   double get completionPercent {

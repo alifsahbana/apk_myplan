@@ -96,6 +96,34 @@ class AuthService {
     }
   }
 
+  /// Hapus akun Firebase Auth secara permanen (kebutuhan kebijakan Play Store).
+  /// Jika sesi sudah lama, otomatis meminta re-autentikasi Google.
+  Future<void> deleteAccount() async {
+    final user = _auth?.currentUser;
+    if (user == null) return;
+    try {
+      await user.delete();
+      if (!kIsWeb && _googleSignInInitialized) {
+        await GoogleSignIn.instance.signOut();
+      }
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        final reauthed = await signInWithGoogle();
+        if (reauthed != null) {
+          await reauthed.delete();
+          if (!kIsWeb && _googleSignInInitialized) {
+            await GoogleSignIn.instance.signOut();
+          }
+          return;
+        }
+        throw AuthServiceException(
+          'Silakan masuk ulang dengan Google terlebih dahulu untuk menghapus akun.',
+        );
+      }
+      throw AuthServiceException(_mapFirebaseError(e));
+    }
+  }
+
   String _mapFirebaseError(FirebaseAuthException e) {
     switch (e.code) {
       case 'network-request-failed':

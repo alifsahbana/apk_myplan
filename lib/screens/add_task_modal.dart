@@ -26,6 +26,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
   String? _selectedCategoryId;
+  String? _recurrenceRule; // null, 'daily', 'weekly'
 
   void _showDatePicker() async {
     final now = DateTime.now();
@@ -153,6 +154,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
       categoryName: selectedCat.name,
       categoryColor: selectedCat.colorHex,
       isDraft: asDraft,
+      recurrenceRule: _recurrenceRule,
       subtasks: List.generate(
         _subtaskControllers.length,
         (i) => SubTaskModel(
@@ -506,6 +508,28 @@ class _AddTaskModalState extends State<AddTaskModal> {
               ),
               const SizedBox(height: 16),
 
+              // ─── Pengulangan Tugas (Sekali / Harian / Mingguan) ───
+              Text(
+                lang == 'en' ? 'Repeat' : 'Pengulangan',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _repeatChip(null, lang == 'en' ? 'Once' : 'Sekali'),
+                  const SizedBox(width: 8),
+                  _repeatChip('daily', lang == 'en' ? 'Daily' : 'Harian'),
+                  const SizedBox(width: 8),
+                  _repeatChip('weekly', lang == 'en' ? 'Weekly' : 'Mingguan'),
+                ],
+              ),
+              const SizedBox(height: 16),
+
               // ─── Catatan Tambahan ───
               Text(
                 AppLocalizations.tr('additionalNotes', lang),
@@ -742,6 +766,38 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _repeatChip(String? rule, String label) {
+    final isSelected = _recurrenceRule == rule;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _recurrenceRule = rule),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.surfaceBlueTint : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? AppColors.brandBlue : AppColors.border,
+              width: isSelected ? 1.4 : 1.0,
+            ),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
+              color: isSelected ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
+            ),
           ),
         ),
       ),

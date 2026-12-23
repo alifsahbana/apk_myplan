@@ -168,6 +168,42 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Hapus akun dan seluruh data cloud & lokal akun ini secara permanen.
+  Future<bool> deleteAccount() async {
+    final user = _firebaseUser;
+    if (user == null || _isLoading) return false;
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    final uid = user.uid;
+    try {
+      _syncService.detachUser();
+      await _syncService.deleteAllCloudUserData(uid);
+      await _authService.deleteAccount();
+      _firebaseUser = null;
+      _lastSyncedAt = null;
+
+      await onUserSessionChanged?.call(
+        uid: CloudSyncService.guestUid,
+        displayName: 'Tamu',
+        email: null,
+        photoUrl: null,
+        isGuest: true,
+      );
+      return true;
+    } on AuthServiceException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } catch (e) {
+      _errorMessage = 'Gagal menghapus akun: $e';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> _syncAndNotify(User user) async {
     _isSyncing = true;
     notifyListeners();

@@ -483,6 +483,28 @@ class CloudSyncService {
     });
   }
 
+  /// Hapus seluruh data cloud Firestore milik [uid] dan data lokalnya.
+  Future<void> deleteAllCloudUserData(String uid) async {
+    if (_firestore != null && uid != guestUid) {
+      final userRef = _userDoc(uid);
+      const subcollections = [
+        'tasks',
+        'subtasks',
+        'categories',
+        'daily_records',
+        'xp_transactions',
+      ];
+      for (final col in subcollections) {
+        final snap = await userRef.collection(col).get();
+        for (final doc in snap.docs) {
+          await doc.reference.delete();
+        }
+      }
+      await userRef.delete();
+    }
+    await clearLocalUserData(uid);
+  }
+
   // ─── Single-item safe cloud push helpers (offline-tolerant) ───
 
   Future<void> pushTask(String uid, Task task) async {
