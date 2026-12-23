@@ -235,21 +235,23 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _statCard(
-                    title: AppLocalizations.tr('highFocusShort', lang),
-                    value: '${taskProv.highFocusTasksCount}',
-                    subtitle: AppLocalizations.tr('priorityTasks', lang),
-                    icon: Icons.priority_high,
+                    title: lang == 'en' ? 'Pending' : 'Tertunda',
+                    value: '${total - completed}',
+                    subtitle: lang == 'en' ? 'remaining' : 'belum selesai',
+                    icon: Icons.pending_actions_rounded,
                     iconColor: AppColors.brandBlue,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _statCard(
-                    title: AppLocalizations.tr('chillShort', lang),
-                    value: '${taskProv.chillTasksCount}',
-                    subtitle: AppLocalizations.tr('lightTasks', lang),
-                    icon: Icons.coffee,
-                    iconColor: AppColors.textSecondary,
+                    title: lang == 'en' ? 'Today' : 'Hari Ini',
+                    value: '${taskProv.completedTodayCount}',
+                    subtitle: lang == 'en'
+                        ? 'of ${taskProv.todayTasks.length} today'
+                        : 'dari ${taskProv.todayTasks.length} hari ini',
+                    icon: Icons.today_rounded,
+                    iconColor: AppColors.secondaryDarkBlue,
                   ),
                 ),
               ],

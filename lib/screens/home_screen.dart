@@ -588,43 +588,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 8),
-
-                // ─── Filter Baris 2: Tingkat Energi (Semua, Fokus Tinggi, Sedang, Santai) ───
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _energyFilterChip(
-                        label: AppLocalizations.tr('allFilter', lang),
-                        isSelected: taskProv.selectedEnergyFilter == 'all',
-                        onTap: () => taskProv.setEnergyFilter('all'),
-                      ),
-                      const SizedBox(width: 8),
-                      _energyFilterChip(
-                        label: AppLocalizations.tr('highFocus', lang),
-                        isSelected: taskProv.selectedEnergyFilter == 'high',
-                        count: taskProv.highFocusTasksCount,
-                        onTap: () => taskProv.setEnergyFilter('high'),
-                      ),
-                      const SizedBox(width: 8),
-                      _energyFilterChip(
-                        label: AppLocalizations.tr('medium', lang),
-                        isSelected: taskProv.selectedEnergyFilter == 'medium',
-                        count: taskProv.mediumFocusTasksCount,
-                        onTap: () => taskProv.setEnergyFilter('medium'),
-                      ),
-                      const SizedBox(width: 8),
-                      _energyFilterChip(
-                        label: AppLocalizations.tr('chill', lang),
-                        isSelected: taskProv.selectedEnergyFilter == 'chill',
-                        count: taskProv.chillTasksCount,
-                        onTap: () => taskProv.setEnergyFilter('chill'),
-                      ),
-                    ],
-                  ),
-                ),
-
                 const SizedBox(height: 22),
 
                 // ─── KELOMPOK 1: TERLAMBAT ───
@@ -970,70 +933,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _energyFilterChip({
-    required String label,
-    required bool isSelected,
-    int? count,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.secondaryDarkBlue : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.secondaryDarkBlue : AppColors.border,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
-              ),
-            ),
-            if (count != null && count > 0) ...[
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white.withValues(alpha: 0.25) : AppColors.surfaceSoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$count',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.secondaryDarkBlue,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildTaskRow(TaskModel task, TaskProvider taskProv, {bool isDone = false, required String lang}) {
     final now = DateTime.now();
     final isToday = task.date.year == now.year &&
@@ -1243,30 +1142,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
 
-                            // 3. Priority badge
-                            if (task.energyLevel == EnergyLevel.high)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceBlueTint,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.priority_high, size: 12, color: AppColors.secondaryDarkBlue),
-                                    const SizedBox(width: 2),
-                                    Text(
-                                      AppLocalizations.tr('highFocusShort', lang),
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.secondaryDarkBlue,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
                             if (task.recurrenceRule == 'daily' || task.recurrenceRule == 'weekly')
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
@@ -1290,30 +1165,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ),
                                   ],
-                                ),
-                              ),
-                            if (task.energyLevel == EnergyLevel.medium)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F5E9),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  AppLocalizations.tr('mediumShort', lang),
-                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF2E7D32)),
-                                ),
-                              )
-                            else if (task.energyLevel == EnergyLevel.chill)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceSoft,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  AppLocalizations.tr('chillShort', lang),
-                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                                 ),
                               ),
 

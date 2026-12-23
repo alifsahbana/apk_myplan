@@ -22,7 +22,6 @@ class TaskProvider extends ChangeNotifier {
   final List<TaskModel> _drafts = [];
   final List<CategoryModel> _categories = [];
   String _selectedCategoryFilter = 'all'; // 'all' or category id (e.g. 'cat-kuliah')
-  String _selectedEnergyFilter = 'all'; // 'all', 'high', 'medium', 'chill'
   String _searchQuery = '';
   DailyRecord? _todayRecord;
 
@@ -32,8 +31,6 @@ class TaskProvider extends ChangeNotifier {
   List<TaskModel> get drafts => List.unmodifiable(_drafts);
   List<CategoryModel> get categories => List.unmodifiable(_categories);
   String get selectedCategoryFilter => _selectedCategoryFilter;
-  String get selectedEnergyFilter => _selectedEnergyFilter;
-  String get selectedFilter => _selectedEnergyFilter; // Backwards compatibility
   String get searchQuery => _searchQuery;
   DailyRecord? get todayRecord => _todayRecord;
 
@@ -84,7 +81,6 @@ class TaskProvider extends ChangeNotifier {
       currentLevel: 1,
     );
     _selectedCategoryFilter = 'all';
-    _selectedEnergyFilter = 'all';
     _tasks.clear();
     _drafts.clear();
     _categories.clear();
@@ -117,33 +113,20 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setEnergyFilter(String energy) {
-    _selectedEnergyFilter = energy;
-    notifyListeners();
-  }
-
-  void setFilter(String filter) {
-    setEnergyFilter(filter);
-  }
-
   void setSearchQuery(String query) {
     _searchQuery = query.trim();
     notifyListeners();
   }
 
-  /// Evaluasi filter dengan logika AND: Kategori AND Tingkat Energi AND Pencarian
+  /// Evaluasi filter dengan logika AND: Kategori AND Pencarian
   bool matchesFilter(TaskModel t) {
     final matchesCat = _selectedCategoryFilter == 'all' || t.listId == _selectedCategoryFilter;
-    final matchesEnergy = _selectedEnergyFilter == 'all' ||
-        (_selectedEnergyFilter == 'high' && t.energyLevel == EnergyLevel.high) ||
-        (_selectedEnergyFilter == 'medium' && t.energyLevel == EnergyLevel.medium) ||
-        (_selectedEnergyFilter == 'chill' && t.energyLevel == EnergyLevel.chill);
     final q = _searchQuery.toLowerCase();
     final matchesSearch = q.isEmpty ||
         t.title.toLowerCase().contains(q) ||
         t.notes.toLowerCase().contains(q) ||
         t.categoryName.toLowerCase().contains(q);
-    return matchesCat && matchesEnergy && matchesSearch;
+    return matchesCat && matchesSearch;
   }
 
   List<TaskModel> get filteredTasks {
@@ -214,12 +197,6 @@ class TaskProvider extends ChangeNotifier {
   }
 
   int get totalTasksCount => _tasks.length;
-  int get highFocusTasksCount =>
-      _tasks.where((t) => t.energyLevel == EnergyLevel.high).length;
-  int get mediumFocusTasksCount =>
-      _tasks.where((t) => t.energyLevel == EnergyLevel.medium).length;
-  int get chillTasksCount =>
-      _tasks.where((t) => t.energyLevel == EnergyLevel.chill).length;
 
   int get completedTodayCount {
     return todayTasks.where((t) => t.isCompleted).length;

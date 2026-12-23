@@ -8,7 +8,6 @@ import '../providers/language_provider.dart';
 import '../models/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_widgets.dart';
 import '../widgets/task_completion_experience.dart';
 
 /// Screen 3: Task Detail Screen
@@ -101,7 +100,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final isEn = lang == 'en';
     final taskProv = context.read<TaskProvider>();
     final titleCtrl = TextEditingController(text: _task.title);
-    EnergyLevel editEnergy = _task.energyLevel;
     DateTime editDate = _task.date;
     TimeOfDay? editTime = _task.startTime;
     String editCatId = _task.listId;
@@ -183,40 +181,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           );
                         }).toList(),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      AppLocalizations.tr('energyLevel', lang),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        for (final entry in [
-                          (EnergyLevel.high, AppLocalizations.tr('highFocus', lang)),
-                          (EnergyLevel.medium, AppLocalizations.tr('medium', lang)),
-                          (EnergyLevel.chill, AppLocalizations.tr('chill', lang)),
-                        ])
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 3),
-                              child: ChoiceChip(
-                                label: Text(
-                                  entry.$2,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: editEnergy == entry.$1 ? Colors.white : AppColors.textPrimary,
-                                  ),
-                                ),
-                                selected: editEnergy == entry.$1,
-                                selectedColor: AppColors.secondaryDarkBlue,
-                                onSelected: (_) => setModalState(() => editEnergy = entry.$1),
-                              ),
-                            ),
-                          ),
-                      ],
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -307,7 +271,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           await taskProv.updateTaskDetails(
                             taskId: _task.taskId,
                             title: newTitle,
-                            energyLevel: editEnergy,
+                            energyLevel: _task.energyLevel,
                             date: editDate,
                             startTime: editTime,
                             listId: cat.id,
@@ -493,8 +457,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 children: [
                   Row(
                     children: [
-                      EnergyTagWidget(level: currentTask.energyLevel),
-                      const SizedBox(width: 8),
                       // Category badge
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

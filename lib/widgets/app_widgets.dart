@@ -320,9 +320,7 @@ class TaskCard extends StatelessWidget {
                             fontSize: 11,
                           ),
                         ),
-                      )
-                    else
-                      EnergyTagWidget(level: task.energyLevel, isSmall: true),
+                      ),
                   ],
                 ),
 

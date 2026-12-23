@@ -22,7 +22,6 @@ class _AddTaskModalState extends State<AddTaskModal> {
   final TextEditingController _notesController = TextEditingController();
   final List<TextEditingController> _subtaskControllers = [];
   final List<bool> _subtaskDone = [];
-  EnergyLevel _selectedEnergy = EnergyLevel.high;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
   String? _selectedCategoryId;
@@ -146,7 +145,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
       taskId: taskId,
       userId: widget.initialUserId,
       title: title,
-      energyLevel: _selectedEnergy,
+      energyLevel: EnergyLevel.medium,
       date: _selectedDate ?? DateTime.now(),
       startTime: _selectedTime,
       notes: _notesController.text.trim(),
@@ -386,28 +385,6 @@ class _AddTaskModalState extends State<AddTaskModal> {
                     );
                   },
                 ),
-              ),
-              const SizedBox(height: 16),
-
-              // ─── Tingkat Energi ───
-              Text(
-                AppLocalizations.tr('energyLevel', lang),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  _energyChip(EnergyLevel.high, AppLocalizations.tr('highFocus', lang)),
-                  const SizedBox(width: 8),
-                  _energyChip(EnergyLevel.medium, AppLocalizations.tr('medium', lang)),
-                  const SizedBox(width: 8),
-                  _energyChip(EnergyLevel.chill, AppLocalizations.tr('chill', lang)),
-                ],
               ),
               const SizedBox(height: 16),
 
@@ -798,69 +775,6 @@ class _AddTaskModalState extends State<AddTaskModal> {
               fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
               color: isSelected ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _energyChip(EnergyLevel level, String label) {
-    final isSelected = _selectedEnergy == level;
-    Color activeBg;
-    Color activeText;
-    Color activeBorder;
-
-    switch (level) {
-      case EnergyLevel.high:
-        activeBg = AppColors.highFocusBg;
-        activeText = AppColors.highFocusText;
-        activeBorder = AppColors.highFocusText.withValues(alpha: 0.4);
-        break;
-      case EnergyLevel.medium:
-        activeBg = AppColors.mediumBg;
-        activeText = AppColors.mediumText;
-        activeBorder = AppColors.mediumText.withValues(alpha: 0.4);
-        break;
-      case EnergyLevel.chill:
-        activeBg = AppColors.chillBg;
-        activeText = AppColors.chillText;
-        activeBorder = AppColors.chillText.withValues(alpha: 0.4);
-        break;
-    }
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedEnergy = level),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected ? activeBg : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected ? activeBorder : const Color(0xFFE2E8F0),
-              width: isSelected ? 1.5 : 1.0,
-            ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: activeText.withValues(alpha: 0.15),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? activeText : AppColors.textSecondary,
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),
