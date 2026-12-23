@@ -62,7 +62,7 @@ class EnergyTagWidget extends StatelessWidget {
             style: TextStyle(
               color: textColor,
               fontSize: isSmall ? 11 : 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -102,7 +102,7 @@ class LanguageTogglePill extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: isId ? AppColors.primaryDark : Colors.transparent,
+                color: isId ? AppColors.secondaryDarkBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
@@ -110,14 +110,14 @@ class LanguageTogglePill extends StatelessWidget {
                 style: TextStyle(
                   color: isId ? Colors.white : AppColors.textSecondary,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: !isId ? AppColors.primaryDark : Colors.transparent,
+                color: !isId ? AppColors.secondaryDarkBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
@@ -125,7 +125,7 @@ class LanguageTogglePill extends StatelessWidget {
                 style: TextStyle(
                   color: !isId ? Colors.white : AppColors.textSecondary,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -164,7 +164,7 @@ class StreakWidget extends StatelessWidget {
                 '$streakCount-day streak',
                 style: const TextStyle(
                   color: AppColors.highFocusText,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 11,
                   height: 1.1,
                 ),
@@ -242,14 +242,14 @@ class TaskCard extends StatelessWidget {
                         margin: const EdgeInsets.only(right: 12, top: 2),
                         decoration: BoxDecoration(
                           color: isDone
-                              ? AppColors.accentGreen
+                              ? AppColors.brandBlue
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: isDone
-                                ? AppColors.accentGreen
-                                : const Color(0xFFCED4DA),
-                            width: 1.8,
+                                ? AppColors.brandBlue
+                                : AppColors.border,
+                            width: 1.6,
                           ),
                         ),
                         child: isDone
@@ -269,7 +269,7 @@ class TaskCard extends StatelessWidget {
                             task.title,
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                               color: isDone
                                   ? AppColors.textMuted
                                   : AppColors.textPrimary,
@@ -358,11 +358,11 @@ class TaskCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: task.completionPercent,
                       minHeight: 4,
-                      backgroundColor: const Color(0xFFE9ECEF),
+                      backgroundColor: AppColors.surfaceSoft,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         task.completionPercent == 1.0
-                            ? AppColors.accentGreen
-                            : AppColors.primarySage,
+                            ? AppColors.success
+                            : AppColors.brandBlue,
                       ),
                     ),
                   ),

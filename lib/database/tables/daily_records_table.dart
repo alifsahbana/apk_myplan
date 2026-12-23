@@ -5,8 +5,11 @@ import 'package:drift/drift.dart';
 /// Sesuai PRD FR-17: Streak calculation dengan ambang 70%
 /// Menyimpan data harian untuk mencegah manipulasi streak
 class DailyRecords extends Table {
-  /// Tanggal lokal (LocalDate as ISO string, e.g., "2026-10-23")
+  /// Tanggal lokal (LocalDate as ISO string, e.g., "2026-10-23" atau "uid::2026-10-23")
   TextColumn get localDate => text()();
+
+  /// Owner User ID ('guest' atau Firebase UID)
+  TextColumn get userId => text().withDefault(const Constant('guest'))();
   
   /// Jumlah tugas eligible pada hari itu
   IntColumn get eligibleTaskCount => integer().withDefault(const Constant(0))();

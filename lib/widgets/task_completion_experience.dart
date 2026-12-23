@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -95,7 +95,7 @@ class TaskCompletionExperience {
         backgroundColor: Colors.white,
         title: Text(
           lang == 'en' ? 'Undo completion?' : 'Batalkan penyelesaian?',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
         ),
         content: Text(
           lang == 'en' ? 'This task will be returned to pending status.' : 'Tugas ini akan dikembalikan ke status belum selesai.',
@@ -209,7 +209,7 @@ class _ConfirmationDialog extends StatelessWidget {
                     lang == 'en' ? 'Confirm Completion' : 'Konfirmasi Penyelesaian',
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       color: Colors.white,
                     ),
                   ),
@@ -338,7 +338,7 @@ class _ConfirmationDialog extends StatelessWidget {
                       ),
                       child: Text(
                         lang == 'en' ? 'Yes, completed! ✓' : 'Ya, sudah selesai! ✓',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
                       ),
                     ),
                   ),
@@ -621,7 +621,7 @@ class _AppreciationDialogState extends State<_AppreciationDialog>
                                   : (lang == 'en' ? '✅ 70% Target reached today!' : '✅ Target 70% hari ini tercapai!'),
                               style: const TextStyle(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
                                 color: Colors.white,
                               ),
                             ),
@@ -681,7 +681,7 @@ class _AppreciationDialogState extends State<_AppreciationDialog>
                         child: Text(
                           lang == 'en' ? 'Continue activity 🚀' : 'Lanjutkan aktivitas 🚀',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w500,
                             fontSize: 15,
                           ),
                         ),
@@ -836,7 +836,7 @@ class _MoodButton extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: selected ? FontWeight.w500 : FontWeight.w500,
                 color: selected ? AppColors.brandBlue : AppColors.textMuted,
               ),
             ),

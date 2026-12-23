@@ -4,11 +4,14 @@ import 'package:provider/provider.dart';
 
 import '../providers/task_provider.dart';
 import '../providers/language_provider.dart';
+import '../features/auth/providers/auth_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../features/gamification/domain/gamification_service.dart';
 import '../models/models.dart';
 import '../core/services/report_export_service.dart';
+import '../widgets/category_dialog.dart';
+import '../widgets/user_avatar_widget.dart';
 
 /// Screen 3: Profil & Statistik
 /// 
@@ -22,6 +25,7 @@ class ProfileScreen extends StatelessWidget {
     final langProv = context.watch<LanguageProvider>();
     final lang = langProv.currentLocale;
     final taskProv = context.watch<TaskProvider>();
+    final authProv = context.watch<AuthProvider>();
     final user = taskProv.currentUser;
 
     final completed = taskProv.tasks.where((t) => t.isCompleted).length;
@@ -33,14 +37,14 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
           children: [
             // Title
             Text(
               AppLocalizations.tr('profileStats', lang),
               style: const TextStyle(
                 fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
                 letterSpacing: -0.5,
               ),
@@ -52,14 +56,14 @@ class ProfileScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [AppColors.brandBlueDark, AppColors.brandBlue],
+                  colors: [AppColors.secondaryDarkBlue, AppColors.brandBlue],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.brandBlueDark.withValues(alpha: 0.25),
+                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.25),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),
@@ -69,17 +73,15 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.person, color: Colors.white, size: 30),
-                        ),
+                      UserAvatarWidget(
+                        user: user,
+                        size: 58,
+                        borderColor: Colors.white.withValues(alpha: 0.55),
+                        borderWidth: 2,
+                        fallbackBgColor: Colors.white.withValues(alpha: 0.2),
+                        fallbackIconColor: Colors.white,
+                        showEditBadge: true,
+                        onTap: () => _showAvatarPickerSheet(context, lang),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -88,10 +90,25 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Text(
                               user.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              user.email ??
+                                  (lang == 'en'
+                                      ? 'Guest Mode • Local Data'
+                                      : 'Mode Tamu • Data Lokal'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontSize: 12,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -99,7 +116,7 @@ class ProfileScreen extends StatelessWidget {
                               lang == 'en' ? 'Level ${user.currentLevel} • Great Planner' : 'Level ${user.currentLevel} • Planner Hebat',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.85),
-                                fontSize: 13,
+                                fontSize: 12.5,
                               ),
                             ),
                           ],
@@ -117,7 +134,7 @@ class ProfileScreen extends StatelessWidget {
                               '🔥 ${user.streakCount}',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
                                 fontSize: 15,
                               ),
                             ),
@@ -148,25 +165,37 @@ class ProfileScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.bolt, color: AppColors.brandCyan, size: 16),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Total ${user.totalXp} XP',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.bolt, color: AppColors.brandCyan, size: 16),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      'Total ${user.totalXp} XP',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                            Text(
-                              '$percentInt% menuju Level ${user.currentLevel + 1}',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.85),
-                                fontSize: 11,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                '$percentInt% menuju Level ${user.currentLevel + 1}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.85),
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                           ],
@@ -229,35 +258,48 @@ class ProfileScreen extends StatelessWidget {
 
             // ─── On-Time vs Late Completion Breakdown ───
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.borderLight),
+                border: Border.all(color: AppColors.border),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.check_circle_outline, color: AppColors.success, size: 18),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${AppLocalizations.tr('onTime', lang)}: ${taskProv.completedOnTimeCount}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                      ),
-                    ],
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.check_circle_outline, color: AppColors.success, size: 17),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            '${AppLocalizations.tr('onTime', lang)}: ${taskProv.completedOnTimeCount}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  Container(width: 1, height: 16, color: AppColors.borderLight),
-                  Row(
-                    children: [
-                      const Icon(Icons.schedule, color: Color(0xFFB96B12), size: 18),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${AppLocalizations.tr('overdueSection', lang)}: ${taskProv.completedLateCount}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                      ),
-                    ],
+                  Container(width: 1, height: 16, color: AppColors.border),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.schedule, color: Color(0xFFB96B12), size: 17),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            '${AppLocalizations.tr('overdueSection', lang)}: ${taskProv.completedLateCount}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -286,7 +328,7 @@ class ProfileScreen extends StatelessWidget {
                       AppLocalizations.tr('taskCategory', lang),
                       style: const TextStyle(
                         fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -301,19 +343,19 @@ class ProfileScreen extends StatelessWidget {
                         '${taskProv.categories.length}',
                         style: const TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.brandBlueDark,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.secondaryDarkBlue,
                         ),
                       ),
                     ),
                   ],
                 ),
                 TextButton.icon(
-                  onPressed: () => _showAddCategoryDialog(context),
+                  onPressed: () => showAddCategoryDialog(context),
                   icon: const Icon(Icons.add, size: 16),
                   label: Text(AppLocalizations.tr('addBtn', lang), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.brandBlueDark,
+                    foregroundColor: AppColors.secondaryDarkBlue,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
                 ),
@@ -394,7 +436,7 @@ class ProfileScreen extends StatelessWidget {
               AppLocalizations.tr('settingsServices', lang),
               style: const TextStyle(
                 fontSize: 17,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -408,6 +450,10 @@ class ProfileScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
+  // ─── Akun Google & Sinkronisasi Cloud ───
+                  _buildAccountSyncTile(context, authProv, lang),
+                  const Divider(height: 1),
+
                   // Language Switcher
                   ListTile(
                     leading: Container(
@@ -416,7 +462,7 @@ class ProfileScreen extends StatelessWidget {
                         color: AppColors.surfaceSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.language, color: AppColors.brandBlueDark, size: 20),
+                      child: const Icon(Icons.language, color: AppColors.secondaryDarkBlue, size: 20),
                     ),
                     title: Text(AppLocalizations.tr('language', lang), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     subtitle: Text(langProv.isIndonesian ? 'Bahasa Indonesia' : 'English', style: const TextStyle(fontSize: 12)),
@@ -453,10 +499,12 @@ class ProfileScreen extends StatelessWidget {
                         color: AppColors.surfaceSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.info_outline, color: AppColors.textSecondary, size: 20),
+                      child: const Icon(Icons.info_outline, color: AppColors.secondaryDarkBlue, size: 20),
                     ),
                     title: Text(AppLocalizations.tr('aboutApp', lang), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     subtitle: Text(lang == 'en' ? 'Version 1.0.0 • Personal Productivity Planner' : 'Versi 1.0.0 • Personal Productivity Planner', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                    onTap: () => _showAboutDialog(context, lang),
                   ),
                 ],
               ),
@@ -467,119 +515,713 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ─── Category Dialogs ───
+  // ─── Modal Bottom Sheet: Pilih Avatar Profil (4 Cowok, 4 Cewek) ───
 
-  static const List<String> _categoryColors = [
-    '#42BCEB', // Biru Muda
-    '#087FA8', // Biru Tua
-    '#16865C', // Hijau
-    '#D49A24', // Emas
-    '#F28C45', // Oranye
-    '#8C70D6', // Ungu
-    '#C53D4B', // Merah
-  ];
-
-  void _showAddCategoryDialog(BuildContext context) {
-    final lang = context.read<LanguageProvider>().currentLocale;
-    final controller = TextEditingController();
-    String selectedColor = _categoryColors.first;
-    String? errorMessage;
-
-    showDialog(
+  void _showAvatarPickerSheet(BuildContext context, String lang) {
+    final isEn = lang == 'en';
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(AppLocalizations.tr('addCategory', lang), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: controller,
-                autofocus: true,
-                onChanged: (_) {
-                  if (errorMessage != null) {
-                    setDialogState(() => errorMessage = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: lang == 'en' ? 'Category Name (e.g. Shopping)' : 'Nama Kategori (e.g. Belanja)',
-                  filled: true,
-                  fillColor: AppColors.background,
-                  errorText: errorMessage,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-                style: const TextStyle(fontSize: 14),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Consumer<TaskProvider>(
+          builder: (context, taskProv, _) {
+            final currentAvatarId = taskProv.currentUser.avatarId;
+            final hasGooglePhoto = taskProv.currentUser.photoUrl != null &&
+                taskProv.currentUser.photoUrl!.isNotEmpty;
+
+            return Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.78,
               ),
-              const SizedBox(height: 16),
-              Text(AppLocalizations.tr('categoryColor', lang), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: _categoryColors.map((hex) {
-                  final color = Color(int.parse(hex.replaceFirst('#', '0xFF')));
-                  final isSelected = selectedColor == hex;
-                  return GestureDetector(
-                    onTap: () => setDialogState(() => selectedColor = hex),
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.black : Colors.white,
-                          width: isSelected ? 2.5 : 1.5,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFCBD5E1),
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                        boxShadow: isSelected
-                            ? [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 6, offset: const Offset(0, 2))]
-                            : null,
                       ),
-                      child: isSelected ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
                     ),
-                  );
-                }).toList(),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceBlueTint,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.face_retouching_natural_rounded,
+                            color: AppColors.secondaryDarkBlue,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isEn ? 'Choose Your Avatar' : 'Pilih Avatar Profil',
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                isEn
+                                    ? 'Synced automatically to your account'
+                                    : 'Tersimpan & otomatis tersinkron ke akun Anda',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Section: Avatar Cowok
+                    Text(
+                      isEn ? 'BOYS COLLECTION' : 'KOLEKSI COWOK',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.8,
+                        color: AppColors.secondaryDarkBlue,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildAvatarGrid(
+                      context: ctx,
+                      avatars: AvatarCatalog.maleAvatars,
+                      selectedId: currentAvatarId,
+                      lang: lang,
+                      onSelect: (id) async {
+                        await taskProv.updateAvatar(id);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // Section: Avatar Cewek
+                    Text(
+                      isEn ? 'GIRLS COLLECTION' : 'KOLEKSI CEWEK',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.8,
+                        color: AppColors.secondaryDarkBlue,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildAvatarGrid(
+                      context: ctx,
+                      avatars: AvatarCatalog.femaleAvatars,
+                      selectedId: currentAvatarId,
+                      lang: lang,
+                      onSelect: (id) async {
+                        await taskProv.updateAvatar(id);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // Reset to Google Photo / Default
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: currentAvatarId == null
+                            ? null
+                            : () async {
+                                await taskProv.updateAvatar(null);
+                                if (ctx.mounted) Navigator.pop(ctx);
+                              },
+                        icon: Icon(
+                          hasGooglePhoto ? Icons.account_circle_outlined : Icons.refresh_rounded,
+                          size: 17,
+                        ),
+                        label: Text(
+                          hasGooglePhoto
+                              ? (isEn ? 'Use Google Account Photo' : 'Gunakan Foto Akun Google')
+                              : (isEn ? 'Reset to Default Icon' : 'Kembalikan ke Ikon Default'),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.secondaryDarkBlue,
+                          side: const BorderSide(color: AppColors.border),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildAvatarGrid({
+    required BuildContext context,
+    required List<AvatarOption> avatars,
+    required String? selectedId,
+    required String lang,
+    required Future<void> Function(String id) onSelect,
+  }) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 5,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.78,
+      ),
+      itemCount: avatars.length,
+      itemBuilder: (_, index) {
+        final item = avatars[index];
+        final isSelected = selectedId == item.id;
+        return GestureDetector(
+          onTap: () => onSelect(item.id),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSelected ? AppColors.brandBlue : AppColors.borderLight,
+                      width: isSelected ? 2.5 : 1.2,
+                    ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: AppColors.brandBlue.withValues(alpha: 0.25),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipOval(
+                        child: Image.asset(
+                          item.assetPath,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      if (isSelected)
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 18,
+                            height: 18,
+                            decoration: const BoxDecoration(
+                              color: AppColors.brandBlue,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.check, color: Colors.white, size: 12),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                lang == 'en' ? item.labelEn : item.labelId,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
+                  color: isSelected ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
+                ),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.tr('cancel', lang), style: const TextStyle(color: AppColors.textMuted)),
+        );
+      },
+    );
+  }
+
+  // ─── Akun Google & Sinkronisasi Cloud ───
+
+  Widget _buildAccountSyncTile(BuildContext context, AuthProvider authProv, String lang) {
+    final isEn = lang == 'en';
+
+    if (authProv.isGuest) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceBlueTint,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.cloud_sync_outlined, color: AppColors.secondaryDarkBlue, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isEn ? 'Cloud Sync & Backup' : 'Akun & Sinkronisasi Cloud',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isEn
+                            ? 'Sign in with Google to keep your tasks & drafts safe across reinstalls.'
+                            : 'Masuk dengan Google agar tugas & draft tetap aman meski aplikasi dihapus.',
+                        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            ElevatedButton(
-              onPressed: () async {
-                final name = controller.text.trim();
-                final taskProv = context.read<TaskProvider>();
-                if (name.isEmpty) {
-                  setDialogState(() => errorMessage = AppLocalizations.tr('errCategoryEmpty', lang));
-                  return;
-                }
-                if (taskProv.isCategoryNameDuplicate(name)) {
-                  setDialogState(() => errorMessage = AppLocalizations.tr('errCategoryExists', lang));
-                  return;
-                }
-                final success = await taskProv.addCategory(name, colorHex: selectedColor);
-                if (success && ctx.mounted) {
-                  Navigator.pop(ctx);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brandBlueDark,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: ElevatedButton.icon(
+                onPressed: authProv.isLoading
+                    ? null
+                    : () => _handleGoogleSignIn(context, authProv, lang),
+                icon: authProv.isLoading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.g_mobiledata_rounded, size: 24),
+                label: Text(
+                  authProv.isLoading
+                      ? (isEn ? 'Signing in...' : 'Sedang masuk...')
+                      : (isEn ? 'Continue with Google' : 'Masuk dengan Google'),
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.secondaryDarkBlue,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
-              child: Text(AppLocalizations.tr('save', lang), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Signed-in Google Account state
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE6F9F0),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.cloud_done_outlined, color: AppColors.success, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isEn ? 'Google Account Connected' : 'Akun Google Terhubung',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      authProv.email ?? authProv.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              if (authProv.isSyncing)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brandBlue),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: authProv.isSyncing
+                      ? null
+                      : () => _handleSyncNow(context, authProv, lang),
+                  icon: const Icon(Icons.sync_rounded, size: 16),
+                  label: Text(
+                    authProv.isSyncing
+                        ? (isEn ? 'Syncing...' : 'Menyinkronkan...')
+                        : (isEn ? 'Sync Now' : 'Sinkronkan'),
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.secondaryDarkBlue,
+                    side: const BorderSide(color: AppColors.border),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: authProv.isLoading
+                      ? null
+                      : () => _confirmSignOut(context, authProv, lang),
+                  icon: const Icon(Icons.logout_rounded, size: 16),
+                  label: Text(
+                    isEn ? 'Sign Out' : 'Keluar',
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFD93025),
+                    side: const BorderSide(color: Color(0xFFF5C2C0)),
+                    backgroundColor: const Color(0xFFFFF5F5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleGoogleSignIn(BuildContext context, AuthProvider authProv, String lang) async {
+    final isEn = lang == 'en';
+    final ok = await authProv.signInWithGoogle();
+    if (!context.mounted) return;
+    if (ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEn
+                ? 'Signed in as ${authProv.displayName}. Cloud sync active!'
+                : 'Berhasil masuk sebagai ${authProv.displayName}. Sinkronisasi cloud aktif!',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } else if (authProv.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProv.errorMessage!),
+          backgroundColor: const Color(0xFFD93025),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleSyncNow(BuildContext context, AuthProvider authProv, String lang) async {
+    final isEn = lang == 'en';
+    final ok = await authProv.syncNow();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (isEn ? 'All data synced to cloud.' : 'Seluruh data berhasil disinkronkan ke cloud.')
+              : (authProv.errorMessage ?? (isEn ? 'Sync delayed (offline).' : 'Sinkronisasi tertunda (offline).')),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _confirmSignOut(BuildContext context, AuthProvider authProv, String lang) async {
+    final isEn = lang == 'en';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(isEn ? 'Sign Out?' : 'Keluar dari Akun?'),
+        content: Text(
+          isEn
+              ? 'Your data remains safely stored in Cloud Firestore and will be restored automatically when you sign in again.'
+              : 'Data Anda tetap tersimpan aman di Cloud Firestore dan akan dipulihkan otomatis saat Anda login kembali.',
+          style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(isEn ? 'Cancel' : 'Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFD93025),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: Text(isEn ? 'Sign Out' : 'Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await authProv.signOut();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEn ? 'Signed out. Switched to Guest mode.' : 'Berhasil keluar. Kembali ke mode Tamu.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  // ─── Modal Dialog: Tentang MyPlan & Tim Pengembang ───
+
+  void _showAboutDialog(BuildContext context, String lang) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // App Icon
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.brandBlue.withValues(alpha: 0.25),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Image.asset(
+                  'assets/images/app_icon.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // App Name & Subtitle
+            Image.asset(
+              'assets/images/wordmark_myplan.png',
+              height: 24,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 3),
+            const Text(
+              'Personal Productivity Planner',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // Version Badge
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceBlueTint,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                lang == 'en' ? 'Version 1.0.0' : 'Versi 1.0.0',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.secondaryDarkBlue,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 18),
+            const Divider(height: 1, color: AppColors.borderLight),
+            const SizedBox(height: 14),
+
+            // Section Header: Tim Pengembang
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                lang == 'en' ? 'DEVELOPMENT TEAM' : 'TIM PENGEMBANG',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.secondaryDarkBlue,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Team Members List (Clean without text box)
+            _dialogDeveloperItem(
+              name: 'Moh. Alif Sahbana',
+              role: lang == 'en' ? 'Developer' : 'Pengembang',
+            ),
+            const SizedBox(height: 10),
+            _dialogDeveloperItem(
+              name: 'Febri Efendy',
+              role: lang == 'en' ? 'Developer' : 'Pengembang',
+            ),
+            const SizedBox(height: 10),
+            _dialogDeveloperItem(
+              name: 'M Reza Amin Tri Kurniawan',
+              role: lang == 'en' ? 'Developer' : 'Pengembang',
+            ),
+            const SizedBox(height: 18),
+
+            // Action Button: Tutup
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceBlueTint,
+                  foregroundColor: AppColors.secondaryDarkBlue,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.tr('close', lang),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _dialogDeveloperItem({
+    required String name,
+    required String role,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceBlueTint,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Icon(
+              Icons.person_outline_rounded,
+              color: AppColors.secondaryDarkBlue,
+              size: 17,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  role,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Category Dialogs ───
+
+  static const List<String> _categoryColors = kCategoryColors;
 
   void _showEditCategoryDialog(BuildContext context, CategoryModel cat) {
     final lang = context.read<LanguageProvider>().currentLocale;
@@ -592,7 +1234,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(AppLocalizations.tr('editCategory', lang), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          title: Text(AppLocalizations.tr('editCategory', lang), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,7 +1311,7 @@ class ProfileScreen extends StatelessWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brandBlueDark,
+                backgroundColor: AppColors.secondaryDarkBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(AppLocalizations.tr('update', lang), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
@@ -686,7 +1328,7 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(lang == 'en' ? 'Delete Category?' : 'Hapus Kategori?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        title: Text(lang == 'en' ? 'Delete Category?' : 'Hapus Kategori?', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
         content: Text(
           lang == 'en'
               ? 'Category "${cat.name}" will be deleted. Tasks in this category will not be deleted and will be moved to "General".'
@@ -756,7 +1398,7 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   lang == 'en' ? 'Task Report (.txt)' : 'Laporan Tugas (.txt)',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                 ),
               ),
             ],
@@ -837,7 +1479,7 @@ class ProfileScreen extends StatelessWidget {
               icon: const Icon(Icons.copy, size: 16),
               label: Text(AppLocalizations.tr('copyText', lang)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.brandBlueDark,
+                foregroundColor: AppColors.secondaryDarkBlue,
                 side: const BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -853,7 +1495,7 @@ class ProfileScreen extends StatelessWidget {
               icon: const Icon(Icons.share, size: 16, color: Colors.white),
               label: Text(AppLocalizations.tr('share', lang), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brandBlueDark,
+                backgroundColor: AppColors.secondaryDarkBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -898,7 +1540,7 @@ class ProfileScreen extends StatelessWidget {
             value,
             style: const TextStyle(
               fontSize: 22,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               color: AppColors.textPrimary,
             ),
           ),
@@ -1009,30 +1651,36 @@ class ProfileScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceSoft,
-                            borderRadius: BorderRadius.circular(8),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceSoft,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.military_tech_rounded,
+                              size: 17,
+                              color: AppColors.secondaryDarkBlue,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.military_tech_rounded,
-                            size: 17,
-                            color: AppColors.brandBlueDark,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              AppLocalizations.tr('achievementCollection', lang),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          AppLocalizations.tr('achievementCollection', lang),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
@@ -1045,8 +1693,8 @@ class ProfileScreen extends StatelessWidget {
                         '$unlockedCount/$totalCount ${AppLocalizations.tr('unlocked', lang)}',
                         style: const TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.brandBlueDark,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.secondaryDarkBlue,
                         ),
                       ),
                     ),
@@ -1066,7 +1714,7 @@ class ProfileScreen extends StatelessWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [AppColors.brandBlue, AppColors.brandBlueDark],
+                            colors: [AppColors.brandBlue, AppColors.secondaryDarkBlue],
                           ),
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -1230,8 +1878,8 @@ class ProfileScreen extends StatelessWidget {
                                 '${min(item.currentProgress, item.targetProgress)}/${item.targetProgress}',
                                 style: const TextStyle(
                                   fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.brandBlueDark,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.secondaryDarkBlue,
                                 ),
                               ),
                             ],
@@ -1266,7 +1914,7 @@ class ProfileScreen extends StatelessWidget {
                               AppLocalizations.tr('unlocked', lang),
                               style: const TextStyle(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
                                 color: AppColors.success,
                               ),
                             ),
@@ -1379,7 +2027,7 @@ class ProfileScreen extends StatelessWidget {
                 item.name,
                 style: const TextStyle(
                   fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
@@ -1411,7 +2059,7 @@ class ProfileScreen extends StatelessWidget {
                           : AppLocalizations.tr('locked', lang),
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         color: item.isUnlocked ? AppColors.success : const Color(0xFF64748B),
                       ),
                     ),
@@ -1448,7 +2096,7 @@ class ProfileScreen extends StatelessWidget {
                         const Icon(
                           Icons.info_outline_rounded,
                           size: 14,
-                          color: AppColors.brandBlueDark,
+                          color: AppColors.secondaryDarkBlue,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -1494,8 +2142,8 @@ class ProfileScreen extends StatelessWidget {
                             '${min(item.currentProgress, item.targetProgress)}/${item.targetProgress} ($percent%)',
                             style: const TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.brandBlueDark,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.secondaryDarkBlue,
                             ),
                           ),
                         ],
@@ -1532,7 +2180,7 @@ class ProfileScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandBlueDark,
+                    backgroundColor: AppColors.secondaryDarkBlue,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(

@@ -5,6 +5,7 @@ import '../providers/language_provider.dart';
 import '../models/models.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../widgets/category_dialog.dart';
 
 /// Screen 2: Add Task Modal (Bottom Sheet)
 class AddTaskModal extends StatefulWidget {
@@ -98,131 +99,15 @@ class _AddTaskModalState extends State<AddTaskModal> {
     }
   }
 
-  static const List<String> _categoryColors = [
-    '#42BCEB', // Biru Muda
-    '#087FA8', // Biru Tua
-    '#16865C', // Hijau
-    '#D49A24', // Emas
-    '#F28C45', // Oranye
-    '#8C70D6', // Ungu
-    '#C53D4B', // Merah
-  ];
-
   void _showAddCategoryDialog(BuildContext context) {
-    final lang = context.read<LanguageProvider>().currentLocale;
-    final controller = TextEditingController();
-    String selectedColor = _categoryColors.first;
-    String? errorMessage;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(
-            AppLocalizations.tr('addCategory', lang),
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: controller,
-                autofocus: true,
-                onChanged: (_) {
-                  if (errorMessage != null) {
-                    setDialogState(() => errorMessage = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: lang == 'en' ? 'Category Name (e.g. Shopping)' : 'Nama Kategori (e.g. Belanja)',
-                  filled: true,
-                  fillColor: AppColors.background,
-                  errorText: errorMessage,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-                style: const TextStyle(fontSize: 14),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.tr('categoryColor', lang),
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: _categoryColors.map((hex) {
-                  final color = Color(int.parse(hex.replaceFirst('#', '0xFF')));
-                  final isSelected = selectedColor == hex;
-                  return GestureDetector(
-                    onTap: () => setDialogState(() => selectedColor = hex),
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected ? Colors.black : Colors.white,
-                          width: isSelected ? 2.5 : 1.5,
-                        ),
-                        boxShadow: isSelected
-                            ? [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 6, offset: const Offset(0, 2))]
-                            : null,
-                      ),
-                      child: isSelected ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.tr('cancel', lang), style: const TextStyle(color: AppColors.textMuted)),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final name = controller.text.trim();
-                final taskProv = context.read<TaskProvider>();
-                if (name.isEmpty) {
-                  setDialogState(() => errorMessage = AppLocalizations.tr('errCategoryEmpty', lang));
-                  return;
-                }
-                if (taskProv.isCategoryNameDuplicate(name)) {
-                  setDialogState(() => errorMessage = AppLocalizations.tr('errCategoryExists', lang));
-                  return;
-                }
-                final success = await taskProv.addCategory(name, colorHex: selectedColor);
-                if (success && ctx.mounted) {
-                  Navigator.pop(ctx);
-                  final newCat = taskProv.categories.lastWhere(
-                    (c) => c.name.toLowerCase() == name.toLowerCase(),
-                    orElse: () => taskProv.categories.last,
-                  );
-                  setState(() {
-                    _selectedCategoryId = newCat.id;
-                  });
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brandBlueDark,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text(
-                AppLocalizations.tr('save', lang),
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-      ),
+    showAddCategoryDialog(
+      context,
+      onCreated: (newCat) {
+        if (!mounted) return;
+        setState(() {
+          _selectedCategoryId = newCat.id;
+        });
+      },
     );
   }
 
@@ -236,7 +121,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
     super.dispose();
   }
 
-  void _saveTask() {
+  void _saveTask({bool asDraft = false}) {
     final lang = context.read<LanguageProvider>().currentLocale;
     final title = _titleController.text.trim();
     if (title.isEmpty) {
@@ -267,6 +152,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
       listId: selectedCat.id,
       categoryName: selectedCat.name,
       categoryColor: selectedCat.colorHex,
+      isDraft: asDraft,
       subtasks: List.generate(
         _subtaskControllers.length,
         (i) => SubTaskModel(
@@ -280,6 +166,18 @@ class _AddTaskModalState extends State<AddTaskModal> {
 
     context.read<TaskProvider>().addTask(task);
     Navigator.of(context).pop();
+    if (asDraft) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            lang == 'en'
+                ? 'Saved to Drafts'
+                : 'Disimpan ke Draft Tugas',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -330,7 +228,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                     AppLocalizations.tr('addNewTask', lang),
                     style: const TextStyle(
                       fontSize: 19,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
                       letterSpacing: -0.4,
                     ),
@@ -389,7 +287,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 AppLocalizations.tr('taskCategory', lang),
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.2,
                 ),
@@ -418,14 +316,14 @@ class _AddTaskModalState extends State<AddTaskModal> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.add_rounded, size: 15, color: AppColors.brandBlueDark),
+                              const Icon(Icons.add_rounded, size: 15, color: AppColors.secondaryDarkBlue),
                               const SizedBox(width: 4),
                               Text(
                                 AppLocalizations.tr('addBtn', lang),
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.brandBlueDark,
+                                  color: AppColors.secondaryDarkBlue,
                                 ),
                               ),
                             ],
@@ -476,7 +374,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                               cat.name,
                               style: TextStyle(
                                 fontSize: 12.5,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
                                 color: isSelected ? Colors.white : AppColors.textPrimary,
                               ),
                             ),
@@ -494,7 +392,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 AppLocalizations.tr('energyLevel', lang),
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.2,
                 ),
@@ -514,13 +412,17 @@ class _AddTaskModalState extends State<AddTaskModal> {
               // ─── Deadline / Batas Waktu ───
               Row(
                 children: [
-                  Text(
-                    AppLocalizations.tr('deadline', lang),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.2,
+                  Flexible(
+                    child: Text(
+                      AppLocalizations.tr('deadline', lang),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -545,7 +447,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       icon: Icon(
                         Icons.calendar_today_rounded,
                         size: 16,
-                        color: _selectedDate != null ? AppColors.brandBlueDark : AppColors.textSecondary,
+                        color: _selectedDate != null ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
                       ),
                       label: Text(
                         _selectedDate != null
@@ -576,7 +478,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       icon: Icon(
                         Icons.access_time_rounded,
                         size: 16,
-                        color: _selectedTime != null ? AppColors.brandBlueDark : AppColors.textSecondary,
+                        color: _selectedTime != null ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
                       ),
                       label: Text(
                         _selectedTime != null
@@ -609,7 +511,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 AppLocalizations.tr('additionalNotes', lang),
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.2,
                 ),
@@ -644,32 +546,38 @@ class _AddTaskModalState extends State<AddTaskModal> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        AppLocalizations.tr('subtasks', lang),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      if (_subtaskControllers.isNotEmpty) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
                           child: Text(
-                            '${_subtaskControllers.length}',
-                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.brandBlueDark),
+                            AppLocalizations.tr('subtasks', lang),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary,
+                              letterSpacing: -0.2,
+                            ),
                           ),
                         ),
+                        if (_subtaskControllers.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceSoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '${_subtaskControllers.length}',
+                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.secondaryDarkBlue),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                   InkWell(
                     onTap: _addSubtaskField,
@@ -679,14 +587,14 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.add_rounded, size: 15, color: AppColors.brandBlueDark),
+                          const Icon(Icons.add_rounded, size: 15, color: AppColors.secondaryDarkBlue),
                           const SizedBox(width: 3),
                           Text(
                             AppLocalizations.tr('addSubtask', lang),
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.brandBlueDark,
+                              color: AppColors.secondaryDarkBlue,
                             ),
                           ),
                         ],
@@ -766,13 +674,13 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 child: ElevatedButton(
                   onPressed: _saveTask,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandBlueDark,
+                    backgroundColor: AppColors.secondaryDarkBlue,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                     elevation: 1,
-                    shadowColor: AppColors.brandBlueDark.withValues(alpha: 0.3),
+                    shadowColor: AppColors.secondaryDarkBlue.withValues(alpha: 0.3),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -783,7 +691,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                         AppLocalizations.tr('saveTask', lang),
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -792,8 +700,34 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 ),
               ),
 
+              // ─── Tombol Simpan sebagai Draft ───
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed: () => _saveTask(asDraft: true),
+                  icon: const Icon(Icons.drafts_outlined, size: 17),
+                  label: Text(
+                    lang == 'en' ? 'Save as Draft' : 'Simpan sebagai Draft',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.secondaryDarkBlue,
+                    side: const BorderSide(color: AppColors.border, width: 1.2),
+                    backgroundColor: AppColors.surfaceBlueTint.withValues(alpha: 0.5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+
               // ─── Tombol Batal / Discard ───
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Center(
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -867,7 +801,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
             style: TextStyle(
               color: isSelected ? activeText : AppColors.textSecondary,
               fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

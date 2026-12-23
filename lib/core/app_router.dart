@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/language_provider.dart';
+import '../providers/task_provider.dart';
 import '../l10n/app_localizations.dart';
+import '../theme/app_theme.dart';
 import '../screens/home_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/profile_screen.dart';
@@ -83,11 +85,12 @@ class AppRouter {
   );
 
   static void _showAddTaskModal(BuildContext context) {
+    final activeUid = context.read<TaskProvider>().activeUid;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const AddTaskModal(initialUserId: 'user-default'),
+      builder: (context) => AddTaskModal(initialUserId: activeUid),
     );
   }
 
@@ -144,14 +147,14 @@ class _MainShellState extends State<MainShell> {
       body: widget.child,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           border: const Border(
-            top: BorderSide(color: Color(0xFFD9E8F0), width: 0.5),
+            top: BorderSide(color: AppColors.border, width: 0.8),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 12,
+              color: AppColors.secondaryDarkBlue.withValues(alpha: 0.05),
+              blurRadius: 16,
               offset: const Offset(0, -4),
             ),
           ],
@@ -159,13 +162,15 @@ class _MainShellState extends State<MainShell> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _navItem(0, currentIndex, Icons.today_outlined, Icons.today, AppLocalizations.tr('navToday', lang)),
-                _navItem(1, currentIndex, Icons.calendar_month_outlined, Icons.calendar_month, AppLocalizations.tr('navCalendar', lang)),
-                _navItem(2, currentIndex, Icons.person_outline, Icons.person, AppLocalizations.tr('navProfile', lang)),
+                _navItem(0, currentIndex, Icons.today_outlined, Icons.today_rounded, AppLocalizations.tr('navToday', lang)),
+                const SizedBox(width: 6),
+                _navItem(1, currentIndex, Icons.calendar_month_outlined, Icons.calendar_month_rounded, AppLocalizations.tr('navCalendar', lang)),
+                const SizedBox(width: 6),
+                _navItem(2, currentIndex, Icons.person_outline_rounded, Icons.person_rounded, AppLocalizations.tr('navProfile', lang)),
               ],
             ),
           ),
@@ -181,11 +186,12 @@ class _MainShellState extends State<MainShell> {
         onTap: () => _onTap(index),
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
           decoration: BoxDecoration(
             color: isActive
-                ? const Color(0xFF087FA8).withValues(alpha: 0.06)
+                ? AppColors.surfaceBlueTint
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
           ),
@@ -194,16 +200,19 @@ class _MainShellState extends State<MainShell> {
             children: [
               Icon(
                 isActive ? activeIcon : icon,
-                color: isActive ? const Color(0xFF087FA8) : const Color(0xFF72899A),
-                size: 24,
+                color: isActive ? AppColors.brandBlue : AppColors.textMuted,
+                size: 22,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  color: isActive ? const Color(0xFF087FA8) : const Color(0xFF72899A),
+                  fontSize: 11.5,
+                  fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
+                  color: isActive ? AppColors.brandBlue : AppColors.textMuted,
+                  letterSpacing: 0.1,
                 ),
               ),
             ],

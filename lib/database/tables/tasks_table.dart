@@ -7,6 +7,12 @@ import '../../core/uuid_generator.dart';
 class Tasks extends Table {
   /// UUID primary key
   TextColumn get id => text().clientDefault(UuidGenerator.generateTaskId)();
+
+  /// Owner User ID ('guest' untuk mode tamu / arsip lokal, atau Firebase UID)
+  TextColumn get userId => text().withDefault(const Constant('guest'))();
+
+  /// Apakah tugas masih berupa draft (belum dipublikasikan ke jadwal aktif)
+  BoolColumn get isDraft => boolean().withDefault(const Constant(false))();
   
   /// Judul tugas (WAJIB)
   TextColumn get title => text().withLength(min: 1, max: 500)();

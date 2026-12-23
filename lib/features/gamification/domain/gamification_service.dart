@@ -2,14 +2,22 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:apk_myplant/core/uuid_generator.dart';
 import 'package:apk_myplant/database/app_database.dart';
+import 'package:apk_myplant/features/sync/data/cloud_sync_service.dart';
 import 'package:apk_myplant/features/tasks/data/task_repository.dart';
 
 /// Service untuk menangani logika bisnis gamifikasi MyPlan
 /// Sesuai PRD FR-15 (XP), FR-16 (Level), FR-17 (Streak 70%), FR-18 (Achievement), FR-19 (Reward)
 class GamificationService {
   final AppDatabase _db;
+  String _activeUid = CloudSyncService.guestUid;
 
   GamificationService(this._db);
+
+  String get activeUid => _activeUid;
+
+  void setActiveUser(String uid) {
+    _activeUid = uid;
+  }
 
   /// Default XP per kejadian tugas yang diselesaikan pertama kali (PRD FR-15)
   static const int xpPerTask = 10;
@@ -49,15 +57,25 @@ class GamificationService {
     return remainingXp / xpForNext;
   }
 
-  /// Dapatkan data profil pengguna saat ini
+  /// Dapatkan data profil pengguna saat ini berdasarkan activeUid
   Future<UserProgressData> getUserProgress() async {
-    final existing = await (_db.select(_db.userProgress)..limit(1)).getSingleOrNull();
+    final existing = await (_db.select(_db.userProgress)
+          ..where((u) => u.id.equals(_activeUid)))
+        .getSingleOrNull();
     if (existing != null) return existing;
 
-    // Buat profil default jika belum ada
-    await _db.into(_db.userProgress).insert(
+    // Migrasi fallback untuk user-default lama pada mode guest
+    if (_activeUid == CloudSyncService.guestUid) {
+      final legacy = await (_db.select(_db.userProgress)
+            ..where((u) => u.id.equals('user-default')))
+          .getSingleOrNull();
+      if (legacy != null) return legacy;
+    }
+
+    // Buat profil default untuk UID aktif jika belum ada
+    await _db.into(_db.userProgress).insertOnConflictUpdate(
       UserProgressCompanion.insert(
-        id: const Value('user-default'),
+        id: Value(_activeUid),
         totalXp: const Value(0),
         currentLevel: const Value(1),
         currentStreak: const Value(0),
@@ -65,7 +83,9 @@ class GamificationService {
         lastEvaluatedDate: Value(DateTime.now()),
       ),
     );
-    return (await (_db.select(_db.userProgress)..limit(1)).getSingle());
+    return (await (_db.select(_db.userProgress)
+          ..where((u) => u.id.equals(_activeUid)))
+        .getSingle());
   }
 
   /// Dipanggil saat tugas selesai. Memberikan 10 XP jika belum pernah diselesaikan,
@@ -75,6 +95,7 @@ class GamificationService {
 
     // Cek apakah sudah pernah diberi XP untuk occurrence ini (Idempoten ledger FR-15)
     final existingTx = await (_db.select(_db.xpTransactions)
+          ..where((x) => x.userId.equals(_activeUid))
           ..where((x) => x.taskId.equals(taskId))
           ..where((x) => x.reason.equals('task_completed')))
         .getSingleOrNull();
@@ -88,6 +109,7 @@ class GamificationService {
     await _db.into(_db.xpTransactions).insert(
       XpTransactionsCompanion.insert(
         id: Value(UuidGenerator.generateXpTransactionId()),
+        userId: Value(_activeUid),
         taskId: Value(taskId),
         xpAmount: xpPerTask,
         reason: 'task_completed',
@@ -118,9 +140,11 @@ class GamificationService {
 
   /// Update catatan produktivitas harian dan evaluasi streak 70% (FR-17)
   Future<DailyRecord> updateDailyRecord(String localDate) async {
-    // Ambil semua tugas untuk tanggal ini
+    // Ambil semua tugas aktif (bukan draft, bukan terhapus) untuk UID & tanggal ini
     final allTasks = await (_db.select(_db.tasks)
+          ..where((t) => t.userId.equals(_activeUid))
           ..where((t) => t.scheduledDate.equals(localDate))
+          ..where((t) => t.isDraft.equals(false))
           ..where((t) => t.isDeleted.equals(false)))
         .get();
 
@@ -132,13 +156,15 @@ class GamificationService {
     final minRequired = (totalEligible * streakThreshold).ceil();
     final targetMet = totalEligible > 0 && completedCount >= minRequired;
 
+    final recordKey = CloudSyncService.dailyRecordKey(_activeUid, localDate);
     final existingRecord = await (_db.select(_db.dailyRecords)
-          ..where((r) => r.localDate.equals(localDate)))
+          ..where((r) => r.localDate.equals(recordKey)))
         .getSingleOrNull();
 
     if (existingRecord != null) {
-      await (_db.update(_db.dailyRecords)..where((r) => r.localDate.equals(localDate))).write(
+      await (_db.update(_db.dailyRecords)..where((r) => r.localDate.equals(recordKey))).write(
         DailyRecordsCompanion(
+          userId: Value(_activeUid),
           eligibleTaskCount: Value(totalEligible),
           completedEligibleCount: Value(completedCount),
           completionPercentage: Value(percentage),
@@ -149,7 +175,8 @@ class GamificationService {
     } else {
       await _db.into(_db.dailyRecords).insert(
         DailyRecordsCompanion.insert(
-          localDate: localDate,
+          localDate: recordKey,
+          userId: Value(_activeUid),
           eligibleTaskCount: Value(totalEligible),
           completedEligibleCount: Value(completedCount),
           completionPercentage: Value(percentage),
@@ -163,12 +190,13 @@ class GamificationService {
     // Evaluasi streak akumulatif jika target tercapai
     await _recalculateStreak();
 
-    return (await (_db.select(_db.dailyRecords)..where((r) => r.localDate.equals(localDate))).getSingle());
+    return (await (_db.select(_db.dailyRecords)..where((r) => r.localDate.equals(recordKey))).getSingle());
   }
 
   /// Hitung ulang streak berturut-turut berdasarkan riwayat DailyRecords
   Future<void> _recalculateStreak() async {
     final records = await (_db.select(_db.dailyRecords)
+          ..where((r) => r.userId.equals(_activeUid))
           ..orderBy([(r) => OrderingTerm.desc(r.localDate)]))
         .get();
 
@@ -176,18 +204,20 @@ class GamificationService {
     final now = DateTime.now();
     final todayStr = TaskRepository.formatDate(now);
     final yesterdayStr = TaskRepository.formatDate(now.subtract(const Duration(days: 1)));
+    final todayKey = CloudSyncService.dailyRecordKey(_activeUid, todayStr);
+    final yesterdayKey = CloudSyncService.dailyRecordKey(_activeUid, yesterdayStr);
 
     // Jika hari ini belum memenuhi target, streak tidak putus selama kemarin memenuhi
     // atau hari ini sudah memenuhi target
     DateTime checkDate = now;
-    final todayRecord = records.where((r) => r.localDate == todayStr).firstOrNull;
+    final todayRecord = records.where((r) => r.localDate == todayKey).firstOrNull;
     
     if (todayRecord != null && todayRecord.targetMet) {
       streak++;
       checkDate = now.subtract(const Duration(days: 1));
     } else {
       // Cek mulai dari kemarin
-      final yesterdayRecord = records.where((r) => r.localDate == yesterdayStr).firstOrNull;
+      final yesterdayRecord = records.where((r) => r.localDate == yesterdayKey).firstOrNull;
       if (yesterdayRecord != null && yesterdayRecord.targetMet) {
         checkDate = now.subtract(const Duration(days: 1));
       } else {
@@ -202,7 +232,8 @@ class GamificationService {
           checkDate = checkDate.subtract(const Duration(days: 1));
           continue;
         }
-        final r = records.where((rec) => rec.localDate == dateStr).firstOrNull;
+        final key = CloudSyncService.dailyRecordKey(_activeUid, dateStr);
+        final r = records.where((rec) => rec.localDate == key).firstOrNull;
         if (r != null && r.targetMet) {
           streak++;
           checkDate = checkDate.subtract(const Duration(days: 1));
@@ -231,6 +262,8 @@ class GamificationService {
     final user = await getUserProgress();
     
     final allCompletedTasks = await (_db.select(_db.tasks)
+          ..where((t) => t.userId.equals(_activeUid))
+          ..where((t) => t.isDraft.equals(false))
           ..where((t) => t.status.equals('completed'))
           ..where((t) => t.isDeleted.equals(false)))
         .get();
@@ -245,7 +278,9 @@ class GamificationService {
     }
 
     final allDefs = await _db.select(_db.achievements).get();
-    final userAchs = await _db.select(_db.userAchievements).get();
+    final userAchs = await (_db.select(_db.userAchievements)
+          ..where((ua) => ua.userId.equals(_activeUid)))
+        .get();
 
     for (final def in allDefs) {
       final alreadyUnlocked = userAchs.any((ua) => ua.achievementId == def.id && ua.status == 'unlocked');
@@ -265,7 +300,8 @@ class GamificationService {
           break;
         case 'daily_perfect':
           final todayStr = TaskRepository.formatDate(DateTime.now());
-          final rec = await (_db.select(_db.dailyRecords)..where((r) => r.localDate.equals(todayStr))).getSingleOrNull();
+          final todayKey = CloudSyncService.dailyRecordKey(_activeUid, todayStr);
+          final rec = await (_db.select(_db.dailyRecords)..where((r) => r.localDate.equals(todayKey))).getSingleOrNull();
           if (rec != null && rec.eligibleTaskCount > 0 && rec.completedEligibleCount == rec.eligibleTaskCount) {
             shouldUnlock = true;
           }
@@ -277,6 +313,7 @@ class GamificationService {
           UserAchievementsCompanion.insert(
             id: Value(UuidGenerator.generateUserAchievementId()),
             achievementId: def.id,
+            userId: Value(_activeUid),
             status: const Value('unlocked'),
             unlockedAt: Value(DateTime.now()),
           ),

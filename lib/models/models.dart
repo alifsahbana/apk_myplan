@@ -7,6 +7,10 @@ enum EnergyLevel { high, medium, chill }
 class UserModel {
   final String uid;
   String name;
+  String? email;
+  String? photoUrl;
+  String? avatarId;
+  bool isGuest;
   int streakCount;
   int plantLevel;
   int totalXp;
@@ -15,6 +19,10 @@ class UserModel {
   UserModel({
     required this.uid,
     required this.name,
+    this.email,
+    this.photoUrl,
+    this.avatarId,
+    this.isGuest = true,
     this.streakCount = 0,
     this.plantLevel = 1,
     this.totalXp = 0,
@@ -79,6 +87,7 @@ class TaskModel {
   String categoryName;
   String categoryColor;
   DateTime? completedAt;
+  bool isDraft;
 
   TaskModel({
     required this.taskId,
@@ -95,6 +104,7 @@ class TaskModel {
     this.categoryName = 'Umum',
     this.categoryColor = '#42BCEB',
     this.completedAt,
+    this.isDraft = false,
   }) : subtasks = subtasks ?? [];
 
   double get completionPercent {

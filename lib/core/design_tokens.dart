@@ -4,11 +4,15 @@ import 'package:flutter/material.dart';
 /// 
 /// Sistem warna blue gradient blur + glassmorphism
 class AppColors {
-  // Primary Colors - Blue Palette
+  // Primary Colors - Blue Palette (Existing Identity)
   static const Color brandSky = Color(0xFF42BCEB);           // #42BCEB
-  static const Color brandBlue = Color(0xFF179FD2);          // #179FD2
+  static const Color brandBlue = Color(0xFF179FD2);          // #179FD2 (Primary Blue)
   static const Color brandBlueDark = Color(0xFF087FA8);      // #087FA8
   static const Color brandCyan = Color(0xFF64D5F2);          // #64D5F2
+
+  // Secondary Dark Blue (Harmonious Deep Azure: #164E6B)
+  static const Color secondaryDarkBlue = Color(0xFF164E6B);  // #164E6B
+  static const Color brandBlueDeep = secondaryDarkBlue;
 
   // Gradient Colors
   static const Color gradientStart = Color(0xFFA8E5F8);      // #A8E5F8
@@ -16,19 +20,19 @@ class AppColors {
   static const Color gradientEnd = Color(0xFFD8F2FC);        // #D8F2FC
 
   // Background & Surface
-  static const Color background = Color(0xFFF0F7FC);         // #F0F7FC (ice blue)
+  static const Color background = Color(0xFFF3F8FC);         // #F3F8FC
   static const Color surface = Color(0xFFFFFFFF);            // #FFFFFF
-  static const Color surfaceSoft = Color(0xFFE7F4FA);        // #E7F4FA
-  static const Color surfaceBlueTint = Color(0xFFDDF2FB);    // #DDF2FB
+  static const Color surfaceSoft = Color(0xFFEAF4FA);        // #EAF4FA
+  static const Color surfaceBlueTint = Color(0xFFE1F2FC);    // #E1F2FC
 
   // Text Colors
   static const Color textPrimary = Color(0xFF172B3A);        // #172B3A
-  static const Color textSecondary = Color(0xFF5D7484);      // #5D7484
+  static const Color textSecondary = Color(0xFF667987);      // #667987
   static const Color textMuted = Color(0xFF72899A);          // #72899A
 
   // Border
-  static const Color border = Color(0xFFD9E8F0);             // #D9E8F0
-  static const Color borderLight = Color(0xFFECF5FF);        // Light border
+  static const Color border = Color(0xFFE3EDF3);             // #E3EDF3
+  static const Color borderLight = Color(0xFFEDF4FA);        // #EDF4FA
 
   // Status Colors
   static const Color success = Color(0xFF16865C);            // #16865C
@@ -48,75 +52,75 @@ class AppColors {
   static const Color primaryLight = brandSky;
 }
 
-/// Typography tokens sesuai DESIGN.md
+/// Typography tokens dengan font Outfit
 class AppTypography {
-  // Headline Large: 26px, 700, line-height 34px
+  // Display / Heading: Outfit Medium (500)
   static const TextStyle headlineLarge = TextStyle(
-    fontSize: 26,
-    fontWeight: FontWeight.w700,
-    height: 34 / 26,
-    letterSpacing: -0.015,
+    fontSize: 24,
+    fontWeight: FontWeight.w500,
+    height: 32 / 24,
+    letterSpacing: -0.3,
   );
 
-  // Headline Medium: 20px, 600, line-height 28px
+  // Section Title: Outfit Medium (500)
   static const TextStyle headlineMedium = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    height: 28 / 20,
-    letterSpacing: -0.01,
+    fontSize: 19,
+    fontWeight: FontWeight.w500,
+    height: 26 / 19,
+    letterSpacing: -0.2,
   );
 
-  // Headline Small: 17px, 600, line-height 24px
+  // Card Title: Outfit Medium (500)
   static const TextStyle headlineSmall = TextStyle(
-    fontSize: 17,
-    fontWeight: FontWeight.w600,
-    height: 24 / 17,
-  );
-
-  // Body Large: 16px, 500, line-height 24px
-  static const TextStyle bodyLarge = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w500,
-    height: 24 / 16,
+    height: 22 / 16,
   );
 
-  // Body Medium: 14px, 400, line-height 20px
+  // Body Large: Outfit Regular (400)
+  static const TextStyle bodyLarge = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 22 / 15,
+  );
+
+  // Body Medium: Outfit Regular (400)
   static const TextStyle bodyMedium = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 20 / 14,
   );
 
-  // Body Small: 13px, 400, line-height 18px
+  // Body Small / Secondary: Outfit Regular (400)
   static const TextStyle bodySmall = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
     height: 18 / 13,
   );
 
-  // Label Large: 15px, 600, line-height 20px
+  // Button Text: Outfit Medium (500)
   static const TextStyle labelLarge = TextStyle(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    height: 20 / 15,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w500,
+    height: 20 / 14.5,
   );
 
-  // Label Medium: 13px, 600, line-height 18px
+  // Label Medium: Outfit Medium (500)
   static const TextStyle labelMedium = TextStyle(
     fontSize: 13,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
     height: 18 / 13,
   );
 
-  // Label Small: 11px, 600, line-height 16px
+  // Label Small: Outfit Medium (500)
   static const TextStyle labelSmall = TextStyle(
-    fontSize: 11,
-    fontWeight: FontWeight.w600,
-    height: 16 / 11,
-    letterSpacing: 0.02,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    height: 16 / 11.5,
+    letterSpacing: 0.15,
   );
 
-  // Caption: 12px, 400, line-height 16px
+  // Caption: Outfit Light (300) / Regular (400)
   static const TextStyle caption = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,

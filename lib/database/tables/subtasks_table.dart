@@ -7,6 +7,9 @@ import '../../core/uuid_generator.dart';
 class Subtasks extends Table {
   /// UUID primary key
   TextColumn get id => text().clientDefault(UuidGenerator.generateSubtaskId)();
+
+  /// Owner User ID ('guest' atau Firebase UID)
+  TextColumn get userId => text().withDefault(const Constant('guest'))();
   
   /// Foreign key ke Tasks
   TextColumn get taskId => text()();

@@ -7,6 +7,9 @@ import '../../core/uuid_generator.dart';
 class TaskLists extends Table {
   /// UUID primary key
   TextColumn get id => text().clientDefault(UuidGenerator.generateTaskListId)();
+
+  /// Owner User ID ('guest' atau Firebase UID)
+  TextColumn get userId => text().withDefault(const Constant('guest'))();
   
   /// Nama daftar (e.g., "Kuliah", "Pribadi")
   TextColumn get name => text().withLength(min: 1, max: 100)();

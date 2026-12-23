@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
@@ -49,7 +49,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createAll();
       },
       onUpgrade: (Migrator m, int from, int to) async {
-        // Future migrations will be handled here
+        if (from < 2) {
+          await m.addColumn(tasks, tasks.userId);
+          await m.addColumn(tasks, tasks.isDraft);
+          await m.addColumn(taskLists, taskLists.userId);
+          await m.addColumn(subtasks, subtasks.userId);
+          await m.addColumn(xpTransactions, xpTransactions.userId);
+          await m.addColumn(dailyRecords, dailyRecords.userId);
+        }
       },
     );
   }

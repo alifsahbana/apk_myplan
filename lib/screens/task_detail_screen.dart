@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/task_provider.dart';
@@ -170,7 +170,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           AppLocalizations.tr('taskDetail', lang),
           style: const TextStyle(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
             fontSize: 18,
           ),
         ),
@@ -312,7 +312,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     currentTask.title,
                     style: const TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
                       letterSpacing: -0.5,
                     ),
@@ -633,14 +633,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.add, size: 18, color: AppColors.brandBlueDark),
+                      const Icon(Icons.add, size: 18, color: AppColors.secondaryDarkBlue),
                       const SizedBox(width: 6),
                       Text(
                         AppLocalizations.tr('addSubtaskBtn', lang),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.brandBlueDark,
+                          color: AppColors.secondaryDarkBlue,
                         ),
                       ),
                     ],
@@ -659,7 +659,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   icon: const Icon(Icons.task_alt_rounded, size: 20),
                   label: Text(
                     AppLocalizations.tr('markDone', lang),
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.brandBlue,

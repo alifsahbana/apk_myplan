@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "899698863765",
+    "project_id": "myplan-c8787",
+    "storage_bucket": "myplan-c8787.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:899698863765:android:9c19ba2ee3682a09d0759c",
+        "android_client_info": {
+          "package_name": "com.myplan.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "899698863765-ii13fujnh41csp8nj67qdfjg775hm19p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.myplan.app",
+            "certificate_hash": "43f54990421043300898f5735c5e3713dcd6aff8"
+          }
+        },
+        {
+          "client_id": "899698863765-5nl33hnljkjtakprcrjp0f80gn1umv04.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfBcSseegKefFEv5-dQdUNwbS43rdGrto"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "899698863765-5nl33hnljkjtakprcrjp0f80gn1umv04.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

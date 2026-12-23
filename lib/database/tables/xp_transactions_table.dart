@@ -8,6 +8,9 @@ import '../../core/uuid_generator.dart';
 class XpTransactions extends Table {
   /// UUID primary key
   TextColumn get id => text().clientDefault(UuidGenerator.generateXpTransactionId)();
+
+  /// Owner User ID ('guest' atau Firebase UID)
+  TextColumn get userId => text().withDefault(const Constant('guest'))();
   
   /// Foreign key ke TaskOccurrences (bisa null untuk XP dari sumber lain)
   TextColumn get occurrenceId => text().nullable()();

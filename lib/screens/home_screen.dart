@@ -7,7 +7,9 @@ import '../providers/language_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/category_dialog.dart';
 import '../widgets/task_completion_experience.dart';
+import '../widgets/user_avatar_widget.dart';
 
 /// Screen 1: Beranda / Home ("Hari Ini")
 /// 
@@ -106,94 +108,121 @@ class _HomeScreenState extends State<HomeScreen> {
           // ─── Main Content ───
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 112),
               children: [
-                // Top App Bar
+                // Top App Bar (Mobile-First Compact & Non-Overflowing)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandBlue, AppColors.brandCyan],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.brandBlue.withValues(alpha: 0.22),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandBlue.withValues(alpha: 0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.asset(
+                                'assets/images/app_icon.png',
+                                fit: BoxFit.cover,
                               ),
-                            ],
+                            ),
                           ),
-                          child: const Icon(Icons.checklist_rtl, color: Colors.white, size: 22),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'MYPLAN',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                                color: AppColors.brandBlueDark,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Transform.translate(
+                              offset: const Offset(0, 3.5),
+                              child: Image.asset(
+                                'assets/images/wordmark_myplan.png',
+                                height: 26,
+                                fit: BoxFit.contain,
                               ),
                             ),
-                            Text(
-                              AppLocalizations.tr('navToday', lang),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
+                        // Drafts quick access pill (muncul jika ada draft tersimpan)
+                        if (taskProv.drafts.isNotEmpty) ...[
+                          GestureDetector(
+                            onTap: () => _showDraftsSheet(context, lang),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceBlueTint,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.drafts_outlined, size: 13, color: AppColors.secondaryDarkBlue),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    '${taskProv.drafts.length}',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.secondaryDarkBlue,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         // Language toggle
                         GestureDetector(
                           onTap: () => langProv.toggleLanguage(),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(14),
                               border: Border.all(color: AppColors.border),
                             ),
                             child: Text(
-                              langProv.isIndonesian ? '🇮🇩 ID' : '🇬🇧 EN',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              langProv.isIndonesian ? 'ID' : 'EN',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.secondaryDarkBlue,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceSoft,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: const Icon(Icons.person, color: AppColors.brandBlueDark, size: 20),
+                        const SizedBox(width: 6),
+                        UserAvatarWidget(
+                          user: user,
+                          size: 32,
+                          borderColor: AppColors.border,
+                          borderWidth: 1.2,
+                          fallbackBgColor: AppColors.surfaceSoft,
+                          fallbackIconColor: AppColors.secondaryDarkBlue,
                         ),
                       ],
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
 
                 // Greeting & Date
                 Row(
@@ -204,14 +233,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: AppColors.surfaceSoft,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.wb_sunny_rounded, size: 15, color: AppColors.brandBlueDark),
+                      child: const Icon(Icons.wb_sunny_rounded, size: 14, color: AppColors.secondaryDarkBlue),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      dateFormatted,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                    Expanded(
+                      child: Text(
+                        dateFormatted,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w400),
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
@@ -232,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 6),
                           Text(
                             AppLocalizations.tr('productiveDay', lang),
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.brandBlueDark),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.secondaryDarkBlue),
                           ),
                         ],
                       ),
@@ -241,34 +274,38 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Selamat pagi, ${user.name} ✨',
+                  '${AppLocalizations.greeting(lang)}, ${user.name} ✨',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.textPrimary,
-                    letterSpacing: -0.4,
+                    letterSpacing: -0.3,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Apa satu hal penting yang ingin kamu selesaikan hari ini?',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                const SizedBox(height: 3),
+                Text(
+                  AppLocalizations.tr('subtitlePrompt', lang),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                 ),
 
                 const SizedBox(height: 18),
 
-                // ─── Glassmorphic Gamification & Streak Panel (DESIGN.md) ───
+                // ─── Minimalist Gamification & Streak Panel ───
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.90),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(color: AppColors.border, width: 0.9),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.brandBlue.withValues(alpha: 0.08),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
+                        color: AppColors.secondaryDarkBlue.withValues(alpha: 0.05),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
@@ -279,60 +316,69 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: AppColors.streak.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(13),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.streak.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(Icons.local_fire_department, color: AppColors.streak, size: 24),
                                 ),
-                                child: const Icon(Icons.local_fire_department, color: AppColors.streak, size: 26),
-                              ),
-                              const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        'Streak ${user.streakCount} hari',
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.streak.withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: const Text(
-                                          'On Fire!',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.streak,
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 2,
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Streak ${user.streakCount} hari',
+                                            style: const TextStyle(
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.textPrimary,
+                                            ),
                                           ),
-                                        ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.streak.withValues(alpha: 0.12),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: const Text(
+                                              'On Fire!',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.streak,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Level ${user.currentLevel} • ${user.totalXp} XP',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Level ${user.currentLevel} • Planner Hebat',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                             decoration: BoxDecoration(
                               color: AppColors.surfaceSoft,
                               borderRadius: BorderRadius.circular(12),
@@ -340,14 +386,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.bolt, color: AppColors.xp, size: 15),
+                                const Icon(Icons.bolt, color: AppColors.xp, size: 14),
                                 const SizedBox(width: 2),
                                 Text(
-                                  '+10 XP / tugas',
-                                  style: TextStyle(
+                                  '+10 XP',
+                                  style: const TextStyle(
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.brandBlueDark,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.secondaryDarkBlue,
                                   ),
                                 ),
                               ],
@@ -360,24 +406,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       // Progress Bar Header
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.verified, size: 15, color: AppColors.brandBlue),
-                              const SizedBox(width: 6),
-                              Text(
-                                '$doneTodayCount dari $totalCount tugas harian',
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                              ),
-                            ],
+                          Expanded(
+                            child: Row(
+                              children: [
+                                const Icon(Icons.verified, size: 15, color: AppColors.brandBlue),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    '$doneTodayCount dari $totalCount tugas harian',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             '$percentInt% selesai',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.brandBlueDark,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.secondaryDarkBlue,
                             ),
                           ),
                         ],
@@ -401,12 +453,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 colors: [AppColors.brandBlue, AppColors.brandCyan],
                               ),
                               borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.brandBlue.withValues(alpha: 0.3),
-                                  blurRadius: 4,
-                                ),
-                              ],
                             ),
                           ),
                         ),
@@ -415,20 +461,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       // Streak Threshold note (FR-17)
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Target harian (FR-17: 70% threshold)',
-                            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                          const Expanded(
+                            child: Text(
+                              'Target harian (70%)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                            ),
                           ),
-                          Text(
-                            remainingForStreak > 0
-                                ? 'Tinggal $remainingForStreak tugas lagi 🚀'
-                                : 'Target hari ini tercapai! 🎉',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: remainingForStreak > 0 ? AppColors.brandBlueDark : AppColors.success,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              remainingForStreak > 0
+                                  ? 'Tinggal $remainingForStreak tugas lagi 🚀'
+                                  : 'Target tercapai! 🎉',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: remainingForStreak > 0 ? AppColors.secondaryDarkBlue : AppColors.success,
+                              ),
                             ),
                           ),
                         ],
@@ -440,42 +495,55 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 18),
 
                 // ─── Filter Baris 1: Kategori (Dinamis dari Database) ───
-                SizedBox(
-                  height: 36,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: taskProv.categories.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        final isSelected = taskProv.selectedCategoryFilter == 'all';
-                        return _categoryFilterChip(
-                          label: AppLocalizations.tr('allCategories', lang),
-                          isSelected: isSelected,
-                          onTap: () => taskProv.setCategoryFilter('all'),
-                        );
-                      }
-                      final cat = taskProv.categories[index - 1];
-                      final isSelected = taskProv.selectedCategoryFilter == cat.id;
-                      final count = taskProv.tasks.where((t) => t.listId == cat.id).length;
-                      return _categoryFilterChip(
-                        label: cat.name,
-                        dotColor: cat.colorValue,
-                        isSelected: isSelected,
-                        count: count,
-                        onTap: () => taskProv.setCategoryFilter(cat.id),
-                      );
-                    },
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _categoryFilterChip(
+                        label: AppLocalizations.tr('allCategories', lang),
+                        isSelected: taskProv.selectedCategoryFilter == 'all',
+                        onTap: () => taskProv.setCategoryFilter('all'),
+                      ),
+                      for (final cat in taskProv.categories) ...[
+                        const SizedBox(width: 8),
+                        _categoryFilterChip(
+                          label: cat.name,
+                          dotColor: cat.colorValue,
+                          isSelected: taskProv.selectedCategoryFilter == cat.id,
+                          count: taskProv.tasks.where((t) => t.listId == cat.id).length,
+                          onTap: () => taskProv.setCategoryFilter(cat.id),
+                        ),
+                      ],
+                      const SizedBox(width: 8),
+                      _addCategoryChip(
+                        label: lang == 'en' ? 'Category' : 'Kategori',
+                        onTap: () => showAddCategoryDialog(
+                          context,
+                          onCreated: (newCat) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  lang == 'en'
+                                      ? 'Category "${newCat.name}" added'
+                                      : 'Kategori "${newCat.name}" ditambahkan',
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
                 const SizedBox(height: 8),
 
                 // ─── Filter Baris 2: Tingkat Energi (Semua, Fokus Tinggi, Sedang, Santai) ───
-                SizedBox(
-                  height: 36,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                     children: [
                       _energyFilterChip(
                         label: AppLocalizations.tr('allFilter', lang),
@@ -519,7 +587,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         AppLocalizations.tr('overdueSection', lang),
                         style: const TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                           color: Color(0xFFC53D4B),
                         ),
                       ),
@@ -535,7 +603,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           '${overdueTasks.length} terlambat',
                           style: const TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w500,
                             color: Color(0xFFC53D4B),
                           ),
                         ),
@@ -550,13 +618,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 // ─── KELOMPOK 2: HARI INI ───
                 Row(
                   children: [
-                    const Icon(Icons.today, size: 19, color: AppColors.brandBlueDark),
+                    const Icon(Icons.today, size: 19, color: AppColors.secondaryDarkBlue),
                     const SizedBox(width: 6),
                     Text(
                       AppLocalizations.tr('todaySection', lang),
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -572,7 +640,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.brandBlueDark,
+                          color: AppColors.secondaryDarkBlue,
                         ),
                       ),
                     ),
@@ -612,14 +680,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 // ─── KELOMPOK 3: AKAN DATANG ───
                 Row(
                   children: [
-                    const Icon(Icons.upcoming_outlined, size: 19, color: AppColors.brandBlueDark),
+                    const Icon(Icons.upcoming_outlined, size: 19, color: AppColors.secondaryDarkBlue),
                     const SizedBox(width: 6),
-                    Text(
-                      AppLocalizations.tr('upcomingSection', lang),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.tr('upcomingSection', lang),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -704,24 +776,59 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 56,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.brandBlue, AppColors.brandSky],
+                    colors: [AppColors.brandBlue, AppColors.secondaryDarkBlue],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.brandBlue.withValues(alpha: 0.4),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
+                      color: AppColors.secondaryDarkBlue.withValues(alpha: 0.28),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
-                child: const Icon(Icons.add, color: Colors.white, size: 30),
+                child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _addCategoryChip({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceBlueTint.withValues(alpha: 0.75),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.brandBlue.withValues(alpha: 0.45),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.add_rounded, size: 15, color: AppColors.secondaryDarkBlue),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.secondaryDarkBlue,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -737,18 +844,18 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandBlueDark : Colors.white,
+          color: isSelected ? AppColors.secondaryDarkBlue : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.brandBlueDark : AppColors.border,
+            color: isSelected ? AppColors.secondaryDarkBlue : AppColors.border,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.brandBlueDark.withValues(alpha: 0.2),
+                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -774,7 +881,7 @@ class _HomeScreenState extends State<HomeScreen> {
               label,
               style: TextStyle(
                 fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
                 color: isSelected ? Colors.white : AppColors.textPrimary,
               ),
             ),
@@ -790,8 +897,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   '$count',
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: isSelected ? Colors.white : AppColors.brandBlueDark,
+                    fontWeight: FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.secondaryDarkBlue,
                   ),
                 ),
               ),
@@ -812,18 +919,18 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandBlueDark : Colors.white,
+          color: isSelected ? AppColors.secondaryDarkBlue : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.brandBlueDark : AppColors.border,
+            color: isSelected ? AppColors.secondaryDarkBlue : AppColors.border,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.brandBlueDark.withValues(alpha: 0.2),
+                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -838,7 +945,7 @@ class _HomeScreenState extends State<HomeScreen> {
               label,
               style: TextStyle(
                 fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
                 color: isSelected ? Colors.white : AppColors.textPrimary,
               ),
             ),
@@ -854,8 +961,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   '$count',
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: isSelected ? Colors.white : AppColors.brandBlueDark,
+                    fontWeight: FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.secondaryDarkBlue,
                   ),
                 ),
               ),
@@ -1084,14 +1191,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.priority_high, size: 12, color: AppColors.brandBlueDark),
+                                    const Icon(Icons.priority_high, size: 12, color: AppColors.secondaryDarkBlue),
                                     const SizedBox(width: 2),
                                     Text(
                                       AppLocalizations.tr('highFocusShort', lang),
                                       style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.brandBlueDark,
+                                        color: AppColors.secondaryDarkBlue,
                                       ),
                                     ),
                                   ],
@@ -1152,7 +1259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         isDone ? '+10 XP Didapat' : '+10 XP',
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                           color: isDone ? AppColors.brandBlue : AppColors.brandSky,
                         ),
                       ),
@@ -1164,6 +1271,182 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Bottom sheet untuk melihat, mempublikasikan, atau menghapus Draft Tugas
+  void _showDraftsSheet(BuildContext context, String lang) {
+    final isEn = lang == 'en';
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Consumer<TaskProvider>(
+          builder: (context, taskProv, _) {
+            final drafts = taskProv.drafts;
+            return Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.72,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCBD5E1),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      const Icon(Icons.drafts_outlined, color: AppColors.secondaryDarkBlue, size: 22),
+                      const SizedBox(width: 8),
+                      Text(
+                        isEn ? 'Saved Drafts (${drafts.length})' : 'Draft Tugas (${drafts.length})',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (drafts.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Center(
+                        child: Text(
+                          isEn ? 'No saved drafts yet.' : 'Belum ada draft tersimpan.',
+                          style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+                        ),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: drafts.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final draft = drafts[index];
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceBlueTint.withValues(alpha: 0.45),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        draft.title,
+                                        style: const TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: draft.categoryColorValue.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        draft.categoryName,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: draft.categoryColorValue,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (draft.notes.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    draft.notes,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                  ),
+                                ],
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        onPressed: () {
+                                          taskProv.publishDraft(draft.taskId);
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                isEn
+                                                    ? 'Draft moved to active tasks.'
+                                                    : 'Draft dipindahkan ke daftar tugas aktif.',
+                                              ),
+                                              behavior: SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                        },
+                                        icon: const Icon(Icons.publish_rounded, size: 15),
+                                        label: Text(
+                                          isEn ? 'Publish' : 'Jadikan Tugas',
+                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.secondaryDarkBlue,
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    IconButton(
+                                      onPressed: () => taskProv.deleteDraft(draft.taskId),
+                                      icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD93025), size: 20),
+                                      tooltip: isEn ? 'Delete draft' : 'Hapus draft',
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

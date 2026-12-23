@@ -19,6 +19,16 @@ class $TaskListsTable extends TaskLists
     requiredDuringInsert: false,
     clientDefault: UuidGenerator.generateTaskListId,
   );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('guest'),
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -109,6 +119,7 @@ class $TaskListsTable extends TaskLists
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
     name,
     colorHex,
     iconName,
@@ -131,6 +142,12 @@ class $TaskListsTable extends TaskLists
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('name')) {
       context.handle(
@@ -189,6 +206,10 @@ class $TaskListsTable extends TaskLists
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -230,6 +251,9 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   /// UUID primary key
   final String id;
 
+  /// Owner User ID ('guest' atau Firebase UID)
+  final String userId;
+
   /// Nama daftar (e.g., "Kuliah", "Pribadi")
   final String name;
 
@@ -250,6 +274,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   final DateTime updatedAt;
   const TaskList({
     required this.id,
+    required this.userId,
     required this.name,
     required this.colorHex,
     this.iconName,
@@ -262,6 +287,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
     map['name'] = Variable<String>(name);
     map['color_hex'] = Variable<String>(colorHex);
     if (!nullToAbsent || iconName != null) {
@@ -277,6 +303,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   TaskListsCompanion toCompanion(bool nullToAbsent) {
     return TaskListsCompanion(
       id: Value(id),
+      userId: Value(userId),
       name: Value(name),
       colorHex: Value(colorHex),
       iconName: iconName == null && nullToAbsent
@@ -296,6 +323,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TaskList(
       id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
       name: serializer.fromJson<String>(json['name']),
       colorHex: serializer.fromJson<String>(json['colorHex']),
       iconName: serializer.fromJson<String?>(json['iconName']),
@@ -310,6 +338,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
       'name': serializer.toJson<String>(name),
       'colorHex': serializer.toJson<String>(colorHex),
       'iconName': serializer.toJson<String?>(iconName),
@@ -322,6 +351,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
 
   TaskList copyWith({
     String? id,
+    String? userId,
     String? name,
     String? colorHex,
     Value<String?> iconName = const Value.absent(),
@@ -331,6 +361,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
     DateTime? updatedAt,
   }) => TaskList(
     id: id ?? this.id,
+    userId: userId ?? this.userId,
     name: name ?? this.name,
     colorHex: colorHex ?? this.colorHex,
     iconName: iconName.present ? iconName.value : this.iconName,
@@ -342,6 +373,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   TaskList copyWithCompanion(TaskListsCompanion data) {
     return TaskList(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
       name: data.name.present ? data.name.value : this.name,
       colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
       iconName: data.iconName.present ? data.iconName.value : this.iconName,
@@ -356,6 +388,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   String toString() {
     return (StringBuffer('TaskList(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('name: $name, ')
           ..write('colorHex: $colorHex, ')
           ..write('iconName: $iconName, ')
@@ -370,6 +403,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
     name,
     colorHex,
     iconName,
@@ -383,6 +417,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
       identical(this, other) ||
       (other is TaskList &&
           other.id == this.id &&
+          other.userId == this.userId &&
           other.name == this.name &&
           other.colorHex == this.colorHex &&
           other.iconName == this.iconName &&
@@ -394,6 +429,7 @@ class TaskList extends DataClass implements Insertable<TaskList> {
 
 class TaskListsCompanion extends UpdateCompanion<TaskList> {
   final Value<String> id;
+  final Value<String> userId;
   final Value<String> name;
   final Value<String> colorHex;
   final Value<String?> iconName;
@@ -404,6 +440,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   final Value<int> rowid;
   const TaskListsCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.name = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.iconName = const Value.absent(),
@@ -415,6 +452,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   });
   TaskListsCompanion.insert({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     required String name,
     this.colorHex = const Value.absent(),
     this.iconName = const Value.absent(),
@@ -426,6 +464,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   }) : name = Value(name);
   static Insertable<TaskList> custom({
     Expression<String>? id,
+    Expression<String>? userId,
     Expression<String>? name,
     Expression<String>? colorHex,
     Expression<String>? iconName,
@@ -437,6 +476,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
       if (name != null) 'name': name,
       if (colorHex != null) 'color_hex': colorHex,
       if (iconName != null) 'icon_name': iconName,
@@ -450,6 +490,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
 
   TaskListsCompanion copyWith({
     Value<String>? id,
+    Value<String>? userId,
     Value<String>? name,
     Value<String>? colorHex,
     Value<String?>? iconName,
@@ -461,6 +502,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   }) {
     return TaskListsCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       name: name ?? this.name,
       colorHex: colorHex ?? this.colorHex,
       iconName: iconName ?? this.iconName,
@@ -477,6 +519,9 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -509,6 +554,7 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   String toString() {
     return (StringBuffer('TaskListsCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('name: $name, ')
           ..write('colorHex: $colorHex, ')
           ..write('iconName: $iconName, ')
@@ -536,6 +582,31 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
     clientDefault: UuidGenerator.generateTaskId,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('guest'),
+  );
+  static const VerificationMeta _isDraftMeta = const VerificationMeta(
+    'isDraft',
+  );
+  @override
+  late final GeneratedColumn<bool> isDraft = GeneratedColumn<bool>(
+    'is_draft',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_draft" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -704,6 +775,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
+    isDraft,
     title,
     description,
     listId,
@@ -733,6 +806,18 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('is_draft')) {
+      context.handle(
+        _isDraftMeta,
+        isDraft.isAcceptableOrUnknown(data['is_draft']!, _isDraftMeta),
+      );
     }
     if (data.containsKey('title')) {
       context.handle(
@@ -855,6 +940,14 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      isDraft: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_draft'],
+      )!,
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -924,6 +1017,12 @@ class Task extends DataClass implements Insertable<Task> {
   /// UUID primary key
   final String id;
 
+  /// Owner User ID ('guest' untuk mode tamu / arsip lokal, atau Firebase UID)
+  final String userId;
+
+  /// Apakah tugas masih berupa draft (belum dipublikasikan ke jadwal aktif)
+  final bool isDraft;
+
   /// Judul tugas (WAJIB)
   final String title;
 
@@ -964,6 +1063,8 @@ class Task extends DataClass implements Insertable<Task> {
   final DateTime? completedAt;
   const Task({
     required this.id,
+    required this.userId,
+    required this.isDraft,
     required this.title,
     this.description,
     required this.listId,
@@ -983,6 +1084,8 @@ class Task extends DataClass implements Insertable<Task> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['is_draft'] = Variable<bool>(isDraft);
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
@@ -1013,6 +1116,8 @@ class Task extends DataClass implements Insertable<Task> {
   TasksCompanion toCompanion(bool nullToAbsent) {
     return TasksCompanion(
       id: Value(id),
+      userId: Value(userId),
+      isDraft: Value(isDraft),
       title: Value(title),
       description: description == null && nullToAbsent
           ? const Value.absent()
@@ -1047,6 +1152,8 @@ class Task extends DataClass implements Insertable<Task> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Task(
       id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      isDraft: serializer.fromJson<bool>(json['isDraft']),
       title: serializer.fromJson<String>(json['title']),
       description: serializer.fromJson<String?>(json['description']),
       listId: serializer.fromJson<String>(json['listId']),
@@ -1068,6 +1175,8 @@ class Task extends DataClass implements Insertable<Task> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'isDraft': serializer.toJson<bool>(isDraft),
       'title': serializer.toJson<String>(title),
       'description': serializer.toJson<String?>(description),
       'listId': serializer.toJson<String>(listId),
@@ -1087,6 +1196,8 @@ class Task extends DataClass implements Insertable<Task> {
 
   Task copyWith({
     String? id,
+    String? userId,
+    bool? isDraft,
     String? title,
     Value<String?> description = const Value.absent(),
     String? listId,
@@ -1103,6 +1214,8 @@ class Task extends DataClass implements Insertable<Task> {
     Value<DateTime?> completedAt = const Value.absent(),
   }) => Task(
     id: id ?? this.id,
+    userId: userId ?? this.userId,
+    isDraft: isDraft ?? this.isDraft,
     title: title ?? this.title,
     description: description.present ? description.value : this.description,
     listId: listId ?? this.listId,
@@ -1125,6 +1238,8 @@ class Task extends DataClass implements Insertable<Task> {
   Task copyWithCompanion(TasksCompanion data) {
     return Task(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      isDraft: data.isDraft.present ? data.isDraft.value : this.isDraft,
       title: data.title.present ? data.title.value : this.title,
       description: data.description.present
           ? data.description.value
@@ -1158,6 +1273,8 @@ class Task extends DataClass implements Insertable<Task> {
   String toString() {
     return (StringBuffer('Task(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('isDraft: $isDraft, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
           ..write('listId: $listId, ')
@@ -1179,6 +1296,8 @@ class Task extends DataClass implements Insertable<Task> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
+    isDraft,
     title,
     description,
     listId,
@@ -1199,6 +1318,8 @@ class Task extends DataClass implements Insertable<Task> {
       identical(this, other) ||
       (other is Task &&
           other.id == this.id &&
+          other.userId == this.userId &&
+          other.isDraft == this.isDraft &&
           other.title == this.title &&
           other.description == this.description &&
           other.listId == this.listId &&
@@ -1217,6 +1338,8 @@ class Task extends DataClass implements Insertable<Task> {
 
 class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String> id;
+  final Value<String> userId;
+  final Value<bool> isDraft;
   final Value<String> title;
   final Value<String?> description;
   final Value<String> listId;
@@ -1234,6 +1357,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.isDraft = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
     this.listId = const Value.absent(),
@@ -1252,6 +1377,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   });
   TasksCompanion.insert({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.isDraft = const Value.absent(),
     required String title,
     this.description = const Value.absent(),
     required String listId,
@@ -1272,6 +1399,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
        scheduledDate = Value(scheduledDate);
   static Insertable<Task> custom({
     Expression<String>? id,
+    Expression<String>? userId,
+    Expression<bool>? isDraft,
     Expression<String>? title,
     Expression<String>? description,
     Expression<String>? listId,
@@ -1290,6 +1419,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (isDraft != null) 'is_draft': isDraft,
       if (title != null) 'title': title,
       if (description != null) 'description': description,
       if (listId != null) 'list_id': listId,
@@ -1310,6 +1441,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
 
   TasksCompanion copyWith({
     Value<String>? id,
+    Value<String>? userId,
+    Value<bool>? isDraft,
     Value<String>? title,
     Value<String?>? description,
     Value<String>? listId,
@@ -1328,6 +1461,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   }) {
     return TasksCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
+      isDraft: isDraft ?? this.isDraft,
       title: title ?? this.title,
       description: description ?? this.description,
       listId: listId ?? this.listId,
@@ -1351,6 +1486,12 @@ class TasksCompanion extends UpdateCompanion<Task> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (isDraft.present) {
+      map['is_draft'] = Variable<bool>(isDraft.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -1404,6 +1545,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   String toString() {
     return (StringBuffer('TasksCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('isDraft: $isDraft, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
           ..write('listId: $listId, ')
@@ -1438,6 +1581,16 @@ class $SubtasksTable extends Subtasks with TableInfo<$SubtasksTable, Subtask> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
     clientDefault: UuidGenerator.generateSubtaskId,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('guest'),
   );
   static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
   @override
@@ -1541,6 +1694,7 @@ class $SubtasksTable extends Subtasks with TableInfo<$SubtasksTable, Subtask> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
     taskId,
     title,
     isCompleted,
@@ -1564,6 +1718,12 @@ class $SubtasksTable extends Subtasks with TableInfo<$SubtasksTable, Subtask> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('task_id')) {
       context.handle(
@@ -1636,6 +1796,10 @@ class $SubtasksTable extends Subtasks with TableInfo<$SubtasksTable, Subtask> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
       taskId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}task_id'],
@@ -1681,6 +1845,9 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   /// UUID primary key
   final String id;
 
+  /// Owner User ID ('guest' atau Firebase UID)
+  final String userId;
+
   /// Foreign key ke Tasks
   final String taskId;
 
@@ -1702,6 +1869,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   final DateTime? completedAt;
   const Subtask({
     required this.id,
+    required this.userId,
     required this.taskId,
     required this.title,
     required this.isCompleted,
@@ -1715,6 +1883,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
     map['task_id'] = Variable<String>(taskId);
     map['title'] = Variable<String>(title);
     map['is_completed'] = Variable<bool>(isCompleted);
@@ -1731,6 +1900,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   SubtasksCompanion toCompanion(bool nullToAbsent) {
     return SubtasksCompanion(
       id: Value(id),
+      userId: Value(userId),
       taskId: Value(taskId),
       title: Value(title),
       isCompleted: Value(isCompleted),
@@ -1751,6 +1921,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Subtask(
       id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
       taskId: serializer.fromJson<String>(json['taskId']),
       title: serializer.fromJson<String>(json['title']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
@@ -1766,6 +1937,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
       'taskId': serializer.toJson<String>(taskId),
       'title': serializer.toJson<String>(title),
       'isCompleted': serializer.toJson<bool>(isCompleted),
@@ -1779,6 +1951,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
 
   Subtask copyWith({
     String? id,
+    String? userId,
     String? taskId,
     String? title,
     bool? isCompleted,
@@ -1789,6 +1962,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
     Value<DateTime?> completedAt = const Value.absent(),
   }) => Subtask(
     id: id ?? this.id,
+    userId: userId ?? this.userId,
     taskId: taskId ?? this.taskId,
     title: title ?? this.title,
     isCompleted: isCompleted ?? this.isCompleted,
@@ -1801,6 +1975,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   Subtask copyWithCompanion(SubtasksCompanion data) {
     return Subtask(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
       taskId: data.taskId.present ? data.taskId.value : this.taskId,
       title: data.title.present ? data.title.value : this.title,
       isCompleted: data.isCompleted.present
@@ -1820,6 +1995,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   String toString() {
     return (StringBuffer('Subtask(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('taskId: $taskId, ')
           ..write('title: $title, ')
           ..write('isCompleted: $isCompleted, ')
@@ -1835,6 +2011,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
     taskId,
     title,
     isCompleted,
@@ -1849,6 +2026,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
       identical(this, other) ||
       (other is Subtask &&
           other.id == this.id &&
+          other.userId == this.userId &&
           other.taskId == this.taskId &&
           other.title == this.title &&
           other.isCompleted == this.isCompleted &&
@@ -1861,6 +2039,7 @@ class Subtask extends DataClass implements Insertable<Subtask> {
 
 class SubtasksCompanion extends UpdateCompanion<Subtask> {
   final Value<String> id;
+  final Value<String> userId;
   final Value<String> taskId;
   final Value<String> title;
   final Value<bool> isCompleted;
@@ -1872,6 +2051,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
   final Value<int> rowid;
   const SubtasksCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.taskId = const Value.absent(),
     this.title = const Value.absent(),
     this.isCompleted = const Value.absent(),
@@ -1884,6 +2064,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
   });
   SubtasksCompanion.insert({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     required String taskId,
     required String title,
     this.isCompleted = const Value.absent(),
@@ -1897,6 +2078,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
        title = Value(title);
   static Insertable<Subtask> custom({
     Expression<String>? id,
+    Expression<String>? userId,
     Expression<String>? taskId,
     Expression<String>? title,
     Expression<bool>? isCompleted,
@@ -1909,6 +2091,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
       if (taskId != null) 'task_id': taskId,
       if (title != null) 'title': title,
       if (isCompleted != null) 'is_completed': isCompleted,
@@ -1923,6 +2106,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
 
   SubtasksCompanion copyWith({
     Value<String>? id,
+    Value<String>? userId,
     Value<String>? taskId,
     Value<String>? title,
     Value<bool>? isCompleted,
@@ -1935,6 +2119,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
   }) {
     return SubtasksCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       taskId: taskId ?? this.taskId,
       title: title ?? this.title,
       isCompleted: isCompleted ?? this.isCompleted,
@@ -1952,6 +2137,9 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (taskId.present) {
       map['task_id'] = Variable<String>(taskId.value);
@@ -1987,6 +2175,7 @@ class SubtasksCompanion extends UpdateCompanion<Subtask> {
   String toString() {
     return (StringBuffer('SubtasksCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('taskId: $taskId, ')
           ..write('title: $title, ')
           ..write('isCompleted: $isCompleted, ')
@@ -2498,6 +2687,16 @@ class $XpTransactionsTable extends XpTransactions
     requiredDuringInsert: false,
     clientDefault: UuidGenerator.generateXpTransactionId,
   );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('guest'),
+  );
   static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
     'occurrenceId',
   );
@@ -2564,6 +2763,7 @@ class $XpTransactionsTable extends XpTransactions
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
     occurrenceId,
     taskId,
     xpAmount,
@@ -2585,6 +2785,12 @@ class $XpTransactionsTable extends XpTransactions
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('occurrence_id')) {
       context.handle(
@@ -2648,6 +2854,10 @@ class $XpTransactionsTable extends XpTransactions
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
       occurrenceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}occurrence_id'],
@@ -2685,6 +2895,9 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   /// UUID primary key
   final String id;
 
+  /// Owner User ID ('guest' atau Firebase UID)
+  final String userId;
+
   /// Foreign key ke TaskOccurrences (bisa null untuk XP dari sumber lain)
   final String? occurrenceId;
 
@@ -2704,6 +2917,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   final DateTime transactedAt;
   const XpTransaction({
     required this.id,
+    required this.userId,
     this.occurrenceId,
     this.taskId,
     required this.xpAmount,
@@ -2715,6 +2929,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
     if (!nullToAbsent || occurrenceId != null) {
       map['occurrence_id'] = Variable<String>(occurrenceId);
     }
@@ -2733,6 +2948,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   XpTransactionsCompanion toCompanion(bool nullToAbsent) {
     return XpTransactionsCompanion(
       id: Value(id),
+      userId: Value(userId),
       occurrenceId: occurrenceId == null && nullToAbsent
           ? const Value.absent()
           : Value(occurrenceId),
@@ -2755,6 +2971,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return XpTransaction(
       id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
       occurrenceId: serializer.fromJson<String?>(json['occurrenceId']),
       taskId: serializer.fromJson<String?>(json['taskId']),
       xpAmount: serializer.fromJson<int>(json['xpAmount']),
@@ -2768,6 +2985,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
       'occurrenceId': serializer.toJson<String?>(occurrenceId),
       'taskId': serializer.toJson<String?>(taskId),
       'xpAmount': serializer.toJson<int>(xpAmount),
@@ -2779,6 +2997,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
 
   XpTransaction copyWith({
     String? id,
+    String? userId,
     Value<String?> occurrenceId = const Value.absent(),
     Value<String?> taskId = const Value.absent(),
     int? xpAmount,
@@ -2787,6 +3006,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
     DateTime? transactedAt,
   }) => XpTransaction(
     id: id ?? this.id,
+    userId: userId ?? this.userId,
     occurrenceId: occurrenceId.present ? occurrenceId.value : this.occurrenceId,
     taskId: taskId.present ? taskId.value : this.taskId,
     xpAmount: xpAmount ?? this.xpAmount,
@@ -2797,6 +3017,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   XpTransaction copyWithCompanion(XpTransactionsCompanion data) {
     return XpTransaction(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
       occurrenceId: data.occurrenceId.present
           ? data.occurrenceId.value
           : this.occurrenceId,
@@ -2816,6 +3037,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   String toString() {
     return (StringBuffer('XpTransaction(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('occurrenceId: $occurrenceId, ')
           ..write('taskId: $taskId, ')
           ..write('xpAmount: $xpAmount, ')
@@ -2829,6 +3051,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
     occurrenceId,
     taskId,
     xpAmount,
@@ -2841,6 +3064,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
       identical(this, other) ||
       (other is XpTransaction &&
           other.id == this.id &&
+          other.userId == this.userId &&
           other.occurrenceId == this.occurrenceId &&
           other.taskId == this.taskId &&
           other.xpAmount == this.xpAmount &&
@@ -2851,6 +3075,7 @@ class XpTransaction extends DataClass implements Insertable<XpTransaction> {
 
 class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
   final Value<String> id;
+  final Value<String> userId;
   final Value<String?> occurrenceId;
   final Value<String?> taskId;
   final Value<int> xpAmount;
@@ -2860,6 +3085,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
   final Value<int> rowid;
   const XpTransactionsCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.occurrenceId = const Value.absent(),
     this.taskId = const Value.absent(),
     this.xpAmount = const Value.absent(),
@@ -2870,6 +3096,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
   });
   XpTransactionsCompanion.insert({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.occurrenceId = const Value.absent(),
     this.taskId = const Value.absent(),
     required int xpAmount,
@@ -2881,6 +3108,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
        reason = Value(reason);
   static Insertable<XpTransaction> custom({
     Expression<String>? id,
+    Expression<String>? userId,
     Expression<String>? occurrenceId,
     Expression<String>? taskId,
     Expression<int>? xpAmount,
@@ -2891,6 +3119,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
       if (occurrenceId != null) 'occurrence_id': occurrenceId,
       if (taskId != null) 'task_id': taskId,
       if (xpAmount != null) 'xp_amount': xpAmount,
@@ -2903,6 +3132,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
 
   XpTransactionsCompanion copyWith({
     Value<String>? id,
+    Value<String>? userId,
     Value<String?>? occurrenceId,
     Value<String?>? taskId,
     Value<int>? xpAmount,
@@ -2913,6 +3143,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
   }) {
     return XpTransactionsCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       occurrenceId: occurrenceId ?? this.occurrenceId,
       taskId: taskId ?? this.taskId,
       xpAmount: xpAmount ?? this.xpAmount,
@@ -2928,6 +3159,9 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (occurrenceId.present) {
       map['occurrence_id'] = Variable<String>(occurrenceId.value);
@@ -2957,6 +3191,7 @@ class XpTransactionsCompanion extends UpdateCompanion<XpTransaction> {
   String toString() {
     return (StringBuffer('XpTransactionsCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('occurrenceId: $occurrenceId, ')
           ..write('taskId: $taskId, ')
           ..write('xpAmount: $xpAmount, ')
@@ -3471,6 +3706,16 @@ class $DailyRecordsTable extends DailyRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('guest'),
+  );
   static const VerificationMeta _eligibleTaskCountMeta = const VerificationMeta(
     'eligibleTaskCount',
   );
@@ -3560,6 +3805,7 @@ class $DailyRecordsTable extends DailyRecords
   @override
   List<GeneratedColumn> get $columns => [
     localDate,
+    userId,
     eligibleTaskCount,
     completedEligibleCount,
     completionPercentage,
@@ -3587,6 +3833,12 @@ class $DailyRecordsTable extends DailyRecords
       );
     } else if (isInserting) {
       context.missing(_localDateMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('eligible_task_count')) {
       context.handle(
@@ -3655,6 +3907,10 @@ class $DailyRecordsTable extends DailyRecords
         DriftSqlType.string,
         data['${effectivePrefix}local_date'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
       eligibleTaskCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}eligible_task_count'],
@@ -3693,8 +3949,11 @@ class $DailyRecordsTable extends DailyRecords
 }
 
 class DailyRecord extends DataClass implements Insertable<DailyRecord> {
-  /// Tanggal lokal (LocalDate as ISO string, e.g., "2026-10-23")
+  /// Tanggal lokal (LocalDate as ISO string, e.g., "2026-10-23" atau "uid::2026-10-23")
   final String localDate;
+
+  /// Owner User ID ('guest' atau Firebase UID)
+  final String userId;
 
   /// Jumlah tugas eligible pada hari itu
   final int eligibleTaskCount;
@@ -3716,6 +3975,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
   final DateTime updatedAt;
   const DailyRecord({
     required this.localDate,
+    required this.userId,
     required this.eligibleTaskCount,
     required this.completedEligibleCount,
     required this.completionPercentage,
@@ -3728,6 +3988,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['local_date'] = Variable<String>(localDate);
+    map['user_id'] = Variable<String>(userId);
     map['eligible_task_count'] = Variable<int>(eligibleTaskCount);
     map['completed_eligible_count'] = Variable<int>(completedEligibleCount);
     map['completion_percentage'] = Variable<double>(completionPercentage);
@@ -3741,6 +4002,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
   DailyRecordsCompanion toCompanion(bool nullToAbsent) {
     return DailyRecordsCompanion(
       localDate: Value(localDate),
+      userId: Value(userId),
       eligibleTaskCount: Value(eligibleTaskCount),
       completedEligibleCount: Value(completedEligibleCount),
       completionPercentage: Value(completionPercentage),
@@ -3758,6 +4020,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DailyRecord(
       localDate: serializer.fromJson<String>(json['localDate']),
+      userId: serializer.fromJson<String>(json['userId']),
       eligibleTaskCount: serializer.fromJson<int>(json['eligibleTaskCount']),
       completedEligibleCount: serializer.fromJson<int>(
         json['completedEligibleCount'],
@@ -3776,6 +4039,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'localDate': serializer.toJson<String>(localDate),
+      'userId': serializer.toJson<String>(userId),
       'eligibleTaskCount': serializer.toJson<int>(eligibleTaskCount),
       'completedEligibleCount': serializer.toJson<int>(completedEligibleCount),
       'completionPercentage': serializer.toJson<double>(completionPercentage),
@@ -3788,6 +4052,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
 
   DailyRecord copyWith({
     String? localDate,
+    String? userId,
     int? eligibleTaskCount,
     int? completedEligibleCount,
     double? completionPercentage,
@@ -3797,6 +4062,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
     DateTime? updatedAt,
   }) => DailyRecord(
     localDate: localDate ?? this.localDate,
+    userId: userId ?? this.userId,
     eligibleTaskCount: eligibleTaskCount ?? this.eligibleTaskCount,
     completedEligibleCount:
         completedEligibleCount ?? this.completedEligibleCount,
@@ -3809,6 +4075,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
   DailyRecord copyWithCompanion(DailyRecordsCompanion data) {
     return DailyRecord(
       localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      userId: data.userId.present ? data.userId.value : this.userId,
       eligibleTaskCount: data.eligibleTaskCount.present
           ? data.eligibleTaskCount.value
           : this.eligibleTaskCount,
@@ -3831,6 +4098,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
   String toString() {
     return (StringBuffer('DailyRecord(')
           ..write('localDate: $localDate, ')
+          ..write('userId: $userId, ')
           ..write('eligibleTaskCount: $eligibleTaskCount, ')
           ..write('completedEligibleCount: $completedEligibleCount, ')
           ..write('completionPercentage: $completionPercentage, ')
@@ -3845,6 +4113,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
   @override
   int get hashCode => Object.hash(
     localDate,
+    userId,
     eligibleTaskCount,
     completedEligibleCount,
     completionPercentage,
@@ -3858,6 +4127,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
       identical(this, other) ||
       (other is DailyRecord &&
           other.localDate == this.localDate &&
+          other.userId == this.userId &&
           other.eligibleTaskCount == this.eligibleTaskCount &&
           other.completedEligibleCount == this.completedEligibleCount &&
           other.completionPercentage == this.completionPercentage &&
@@ -3869,6 +4139,7 @@ class DailyRecord extends DataClass implements Insertable<DailyRecord> {
 
 class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   final Value<String> localDate;
+  final Value<String> userId;
   final Value<int> eligibleTaskCount;
   final Value<int> completedEligibleCount;
   final Value<double> completionPercentage;
@@ -3879,6 +4150,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   final Value<int> rowid;
   const DailyRecordsCompanion({
     this.localDate = const Value.absent(),
+    this.userId = const Value.absent(),
     this.eligibleTaskCount = const Value.absent(),
     this.completedEligibleCount = const Value.absent(),
     this.completionPercentage = const Value.absent(),
@@ -3890,6 +4162,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   });
   DailyRecordsCompanion.insert({
     required String localDate,
+    this.userId = const Value.absent(),
     this.eligibleTaskCount = const Value.absent(),
     this.completedEligibleCount = const Value.absent(),
     this.completionPercentage = const Value.absent(),
@@ -3901,6 +4174,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   }) : localDate = Value(localDate);
   static Insertable<DailyRecord> custom({
     Expression<String>? localDate,
+    Expression<String>? userId,
     Expression<int>? eligibleTaskCount,
     Expression<int>? completedEligibleCount,
     Expression<double>? completionPercentage,
@@ -3912,6 +4186,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   }) {
     return RawValuesInsertable({
       if (localDate != null) 'local_date': localDate,
+      if (userId != null) 'user_id': userId,
       if (eligibleTaskCount != null) 'eligible_task_count': eligibleTaskCount,
       if (completedEligibleCount != null)
         'completed_eligible_count': completedEligibleCount,
@@ -3927,6 +4202,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
 
   DailyRecordsCompanion copyWith({
     Value<String>? localDate,
+    Value<String>? userId,
     Value<int>? eligibleTaskCount,
     Value<int>? completedEligibleCount,
     Value<double>? completionPercentage,
@@ -3938,6 +4214,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   }) {
     return DailyRecordsCompanion(
       localDate: localDate ?? this.localDate,
+      userId: userId ?? this.userId,
       eligibleTaskCount: eligibleTaskCount ?? this.eligibleTaskCount,
       completedEligibleCount:
           completedEligibleCount ?? this.completedEligibleCount,
@@ -3955,6 +4232,9 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
     final map = <String, Expression>{};
     if (localDate.present) {
       map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (eligibleTaskCount.present) {
       map['eligible_task_count'] = Variable<int>(eligibleTaskCount.value);
@@ -3991,6 +4271,7 @@ class DailyRecordsCompanion extends UpdateCompanion<DailyRecord> {
   String toString() {
     return (StringBuffer('DailyRecordsCompanion(')
           ..write('localDate: $localDate, ')
+          ..write('userId: $userId, ')
           ..write('eligibleTaskCount: $eligibleTaskCount, ')
           ..write('completedEligibleCount: $completedEligibleCount, ')
           ..write('completionPercentage: $completionPercentage, ')
@@ -6337,6 +6618,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$TaskListsTableCreateCompanionBuilder =
     TaskListsCompanion Function({
       Value<String> id,
+      Value<String> userId,
       required String name,
       Value<String> colorHex,
       Value<String?> iconName,
@@ -6349,6 +6631,7 @@ typedef $$TaskListsTableCreateCompanionBuilder =
 typedef $$TaskListsTableUpdateCompanionBuilder =
     TaskListsCompanion Function({
       Value<String> id,
+      Value<String> userId,
       Value<String> name,
       Value<String> colorHex,
       Value<String?> iconName,
@@ -6370,6 +6653,11 @@ class $$TaskListsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6423,6 +6711,11 @@ class $$TaskListsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
@@ -6470,6 +6763,9 @@ class $$TaskListsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
@@ -6522,6 +6818,7 @@ class $$TaskListsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
                 Value<String?> iconName = const Value.absent(),
@@ -6532,6 +6829,7 @@ class $$TaskListsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => TaskListsCompanion(
                 id: id,
+                userId: userId,
                 name: name,
                 colorHex: colorHex,
                 iconName: iconName,
@@ -6544,6 +6842,7 @@ class $$TaskListsTableTableManager
           createCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 required String name,
                 Value<String> colorHex = const Value.absent(),
                 Value<String?> iconName = const Value.absent(),
@@ -6554,6 +6853,7 @@ class $$TaskListsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => TaskListsCompanion.insert(
                 id: id,
+                userId: userId,
                 name: name,
                 colorHex: colorHex,
                 iconName: iconName,
@@ -6588,6 +6888,8 @@ typedef $$TaskListsTableProcessedTableManager =
 typedef $$TasksTableCreateCompanionBuilder =
     TasksCompanion Function({
       Value<String> id,
+      Value<String> userId,
+      Value<bool> isDraft,
       required String title,
       Value<String?> description,
       required String listId,
@@ -6607,6 +6909,8 @@ typedef $$TasksTableCreateCompanionBuilder =
 typedef $$TasksTableUpdateCompanionBuilder =
     TasksCompanion Function({
       Value<String> id,
+      Value<String> userId,
+      Value<bool> isDraft,
       Value<String> title,
       Value<String?> description,
       Value<String> listId,
@@ -6634,6 +6938,16 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDraft => $composableBuilder(
+    column: $table.isDraft,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6722,6 +7036,16 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDraft => $composableBuilder(
+    column: $table.isDraft,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get title => $composableBuilder(
     column: $table.title,
     builder: (column) => ColumnOrderings(column),
@@ -6804,6 +7128,12 @@ class $$TasksTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDraft =>
+      $composableBuilder(column: $table.isDraft, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -6889,6 +7219,8 @@ class $$TasksTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<bool> isDraft = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String> listId = const Value.absent(),
@@ -6906,6 +7238,8 @@ class $$TasksTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
+                userId: userId,
+                isDraft: isDraft,
                 title: title,
                 description: description,
                 listId: listId,
@@ -6925,6 +7259,8 @@ class $$TasksTableTableManager
           createCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<bool> isDraft = const Value.absent(),
                 required String title,
                 Value<String?> description = const Value.absent(),
                 required String listId,
@@ -6942,6 +7278,8 @@ class $$TasksTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
+                userId: userId,
+                isDraft: isDraft,
                 title: title,
                 description: description,
                 listId: listId,
@@ -6983,6 +7321,7 @@ typedef $$TasksTableProcessedTableManager =
 typedef $$SubtasksTableCreateCompanionBuilder =
     SubtasksCompanion Function({
       Value<String> id,
+      Value<String> userId,
       required String taskId,
       required String title,
       Value<bool> isCompleted,
@@ -6996,6 +7335,7 @@ typedef $$SubtasksTableCreateCompanionBuilder =
 typedef $$SubtasksTableUpdateCompanionBuilder =
     SubtasksCompanion Function({
       Value<String> id,
+      Value<String> userId,
       Value<String> taskId,
       Value<String> title,
       Value<bool> isCompleted,
@@ -7018,6 +7358,11 @@ class $$SubtasksTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7076,6 +7421,11 @@ class $$SubtasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get taskId => $composableBuilder(
     column: $table.taskId,
     builder: (column) => ColumnOrderings(column),
@@ -7128,6 +7478,9 @@ class $$SubtasksTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get taskId =>
       $composableBuilder(column: $table.taskId, builder: (column) => column);
@@ -7187,6 +7540,7 @@ class $$SubtasksTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<String> taskId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
@@ -7198,6 +7552,7 @@ class $$SubtasksTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SubtasksCompanion(
                 id: id,
+                userId: userId,
                 taskId: taskId,
                 title: title,
                 isCompleted: isCompleted,
@@ -7211,6 +7566,7 @@ class $$SubtasksTableTableManager
           createCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 required String taskId,
                 required String title,
                 Value<bool> isCompleted = const Value.absent(),
@@ -7222,6 +7578,7 @@ class $$SubtasksTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SubtasksCompanion.insert(
                 id: id,
+                userId: userId,
                 taskId: taskId,
                 title: title,
                 isCompleted: isCompleted,
@@ -7505,6 +7862,7 @@ typedef $$TaskOccurrencesTableProcessedTableManager =
 typedef $$XpTransactionsTableCreateCompanionBuilder =
     XpTransactionsCompanion Function({
       Value<String> id,
+      Value<String> userId,
       Value<String?> occurrenceId,
       Value<String?> taskId,
       required int xpAmount,
@@ -7516,6 +7874,7 @@ typedef $$XpTransactionsTableCreateCompanionBuilder =
 typedef $$XpTransactionsTableUpdateCompanionBuilder =
     XpTransactionsCompanion Function({
       Value<String> id,
+      Value<String> userId,
       Value<String?> occurrenceId,
       Value<String?> taskId,
       Value<int> xpAmount,
@@ -7536,6 +7895,11 @@ class $$XpTransactionsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7584,6 +7948,11 @@ class $$XpTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get occurrenceId => $composableBuilder(
     column: $table.occurrenceId,
     builder: (column) => ColumnOrderings(column),
@@ -7626,6 +7995,9 @@ class $$XpTransactionsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get occurrenceId => $composableBuilder(
     column: $table.occurrenceId,
@@ -7686,6 +8058,7 @@ class $$XpTransactionsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<String?> occurrenceId = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
                 Value<int> xpAmount = const Value.absent(),
@@ -7695,6 +8068,7 @@ class $$XpTransactionsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => XpTransactionsCompanion(
                 id: id,
+                userId: userId,
                 occurrenceId: occurrenceId,
                 taskId: taskId,
                 xpAmount: xpAmount,
@@ -7706,6 +8080,7 @@ class $$XpTransactionsTableTableManager
           createCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<String?> occurrenceId = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
                 required int xpAmount,
@@ -7715,6 +8090,7 @@ class $$XpTransactionsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => XpTransactionsCompanion.insert(
                 id: id,
+                userId: userId,
                 occurrenceId: occurrenceId,
                 taskId: taskId,
                 xpAmount: xpAmount,
@@ -7997,6 +8373,7 @@ typedef $$UserProgressTableProcessedTableManager =
 typedef $$DailyRecordsTableCreateCompanionBuilder =
     DailyRecordsCompanion Function({
       required String localDate,
+      Value<String> userId,
       Value<int> eligibleTaskCount,
       Value<int> completedEligibleCount,
       Value<double> completionPercentage,
@@ -8009,6 +8386,7 @@ typedef $$DailyRecordsTableCreateCompanionBuilder =
 typedef $$DailyRecordsTableUpdateCompanionBuilder =
     DailyRecordsCompanion Function({
       Value<String> localDate,
+      Value<String> userId,
       Value<int> eligibleTaskCount,
       Value<int> completedEligibleCount,
       Value<double> completionPercentage,
@@ -8030,6 +8408,11 @@ class $$DailyRecordsTableFilterComposer
   });
   ColumnFilters<String> get localDate => $composableBuilder(
     column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8083,6 +8466,11 @@ class $$DailyRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get eligibleTaskCount => $composableBuilder(
     column: $table.eligibleTaskCount,
     builder: (column) => ColumnOrderings(column),
@@ -8130,6 +8518,9 @@ class $$DailyRecordsTableAnnotationComposer
   });
   GeneratedColumn<String> get localDate =>
       $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<int> get eligibleTaskCount => $composableBuilder(
     column: $table.eligibleTaskCount,
@@ -8193,6 +8584,7 @@ class $$DailyRecordsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> localDate = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<int> eligibleTaskCount = const Value.absent(),
                 Value<int> completedEligibleCount = const Value.absent(),
                 Value<double> completionPercentage = const Value.absent(),
@@ -8203,6 +8595,7 @@ class $$DailyRecordsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => DailyRecordsCompanion(
                 localDate: localDate,
+                userId: userId,
                 eligibleTaskCount: eligibleTaskCount,
                 completedEligibleCount: completedEligibleCount,
                 completionPercentage: completionPercentage,
@@ -8215,6 +8608,7 @@ class $$DailyRecordsTableTableManager
           createCompanionCallback:
               ({
                 required String localDate,
+                Value<String> userId = const Value.absent(),
                 Value<int> eligibleTaskCount = const Value.absent(),
                 Value<int> completedEligibleCount = const Value.absent(),
                 Value<double> completionPercentage = const Value.absent(),
@@ -8225,6 +8619,7 @@ class $$DailyRecordsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => DailyRecordsCompanion.insert(
                 localDate: localDate,
+                userId: userId,
                 eligibleTaskCount: eligibleTaskCount,
                 completedEligibleCount: completedEligibleCount,
                 completionPercentage: completionPercentage,

@@ -1,26 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:drift/drift.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apk_myplant/database/app_database.dart';
 import 'package:apk_myplant/features/gamification/domain/gamification_service.dart';
+import 'package:apk_myplant/features/sync/data/cloud_sync_service.dart';
 import 'package:apk_myplant/features/tasks/data/task_repository.dart';
 import '../models/models.dart';
 
-/// TaskProvider - State Management terintegrasi dengan AppDatabase (Drift SQLite)
-/// dan GamificationService (XP, Level, Streak 70%, Achievements).
+/// TaskProvider - State Management terintegrasi dengan AppDatabase (Drift SQLite),
+/// GamificationService (XP, Level, Streak 70%, Achievements), dan CloudSyncService (Firestore).
 /// Sesuai PRD FR-02 (CRUD Tasks), FR-14 (Offline-first Persistence), FR-15-17 (Gamification).
 class TaskProvider extends ChangeNotifier {
   final AppDatabase? _database;
   final GamificationService? _gamificationService;
+  final CloudSyncService? _syncService;
 
+  String _activeUid = CloudSyncService.guestUid;
   late UserModel _currentUser;
   final List<TaskModel> _tasks = [];
+  final List<TaskModel> _drafts = [];
   final List<CategoryModel> _categories = [];
   String _selectedCategoryFilter = 'all'; // 'all' or category id (e.g. 'cat-kuliah')
   String _selectedEnergyFilter = 'all'; // 'all', 'high', 'medium', 'chill'
   DailyRecord? _todayRecord;
 
+  String get activeUid => _activeUid;
   UserModel get currentUser => _currentUser;
   List<TaskModel> get tasks => List.unmodifiable(_tasks);
+  List<TaskModel> get drafts => List.unmodifiable(_drafts);
   List<CategoryModel> get categories => List.unmodifiable(_categories);
   String get selectedCategoryFilter => _selectedCategoryFilter;
   String get selectedEnergyFilter => _selectedEnergyFilter;
@@ -33,20 +40,73 @@ class TaskProvider extends ChangeNotifier {
   int get pendingLateCount => _tasks.where((t) => !t.isCompleted && t.isLate).length;
   int get pendingApproachingDeadlineCount => _tasks.where((t) => t.isApproachingDeadline).length;
 
-  TaskProvider({AppDatabase? database, GamificationService? gamificationService})
-      // ignore: prefer_initializing_formals
-      : _database = database,
-        // ignore: prefer_initializing_formals
-        _gamificationService = gamificationService {
+  TaskProvider({
+    AppDatabase? database,
+    GamificationService? gamificationService,
+    CloudSyncService? syncService,
+  })  : _database = database,
+        _gamificationService = gamificationService,
+        _syncService = syncService {
     _currentUser = UserModel(
-      uid: 'user_001',
-      name: 'Rani',
+      uid: CloudSyncService.guestUid,
+      name: 'Tamu',
+      isGuest: true,
       streakCount: 0,
       plantLevel: 1,
       totalXp: 0,
       currentLevel: 1,
     );
     _initData();
+  }
+
+  /// Dipanggil saat sesi autentikasi berubah (Guest <-> Akun Google) atau setelah sync.
+  Future<void> setActiveUserSession({
+    required String uid,
+    required String displayName,
+    String? email,
+    String? photoUrl,
+    required bool isGuest,
+  }) async {
+    _activeUid = uid;
+    _gamificationService?.setActiveUser(uid);
+    _currentUser = UserModel(
+      uid: uid,
+      name: displayName,
+      email: email,
+      photoUrl: photoUrl,
+      isGuest: isGuest,
+      streakCount: 0,
+      plantLevel: 1,
+      totalXp: 0,
+      currentLevel: 1,
+    );
+    _selectedCategoryFilter = 'all';
+    _selectedEnergyFilter = 'all';
+    _tasks.clear();
+    _drafts.clear();
+    _categories.clear();
+    notifyListeners();
+
+    await _initData();
+  }
+
+  /// Ubah avatar profil pengguna (disimpan di lokal & disinkronkan ke Cloud Firestore)
+  Future<void> updateAvatar(String? avatarId) async {
+    _currentUser.avatarId = avatarId;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'avatar_id_$_activeUid';
+      if (avatarId == null || avatarId.isEmpty) {
+        await prefs.remove(key);
+      } else {
+        await prefs.setString(key, avatarId);
+      }
+      await _syncService?.pushAvatarId(_activeUid, avatarId);
+    } catch (e) {
+      debugPrint('Error saving avatar: $e');
+    }
   }
 
   void setCategoryFilter(String categoryId) {
@@ -173,6 +233,7 @@ class TaskProvider extends ChangeNotifier {
     }
 
     final lists = await (db.select(db.taskLists)
+          ..where((t) => t.userId.equals(_activeUid))
           ..where((t) => t.isDeleted.equals(false))
           ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
         .get();
@@ -187,9 +248,13 @@ class TaskProvider extends ChangeNotifier {
       ];
 
       for (final c in defaultCats) {
-        await db.into(db.taskLists).insert(
+        final catId = _activeUid == CloudSyncService.guestUid
+            ? c['id'] as String
+            : '${_activeUid}_${c['id']}';
+        await db.into(db.taskLists).insertOnConflictUpdate(
           TaskListsCompanion.insert(
-            id: Value(c['id'] as String),
+            id: Value(catId),
+            userId: Value(_activeUid),
             name: c['name'] as String,
             colorHex: Value(c['color'] as String),
             iconName: Value(c['icon'] as String?),
@@ -199,6 +264,7 @@ class TaskProvider extends ChangeNotifier {
       }
 
       final seeded = await (db.select(db.taskLists)
+            ..where((t) => t.userId.equals(_activeUid))
             ..where((t) => t.isDeleted.equals(false))
             ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
           .get();
@@ -257,12 +323,14 @@ class TaskProvider extends ChangeNotifier {
         await db.into(db.taskLists).insert(
           TaskListsCompanion.insert(
             id: Value(catId),
+            userId: Value(_activeUid),
             name: trimmed,
             colorHex: Value(colorHex),
             iconName: Value(iconName),
             sortOrder: Value(newCat.sortOrder),
           ),
         );
+        await _syncCategoryById(catId);
       } catch (e) {
         debugPrint('Error inserting category: $e');
       }
@@ -301,6 +369,7 @@ class TaskProvider extends ChangeNotifier {
             updatedAt: Value(DateTime.now()),
           ),
         );
+        await _syncCategoryById(id);
       } catch (e) {
         debugPrint('Error updating category: $e');
       }
@@ -346,11 +415,15 @@ class TaskProvider extends ChangeNotifier {
             updatedAt: Value(DateTime.now()),
           ),
         );
+        await _syncCategoryById(id);
 
         // Alihkan semua tugas di database ke default-list agar tidak hilang
-        await (db.update(db.tasks)..where((t) => t.listId.equals(id))).write(
+        await (db.update(db.tasks)
+              ..where((t) => t.userId.equals(_activeUid))
+              ..where((t) => t.listId.equals(id)))
+            .write(
           TasksCompanion(
-            listId: const Value('default-list'),
+            listId: Value(defaultCat.id),
             updatedAt: Value(DateTime.now()),
           ),
         );
@@ -369,16 +442,20 @@ class TaskProvider extends ChangeNotifier {
     }
 
     try {
+      final prefs = await SharedPreferences.getInstance();
+      _currentUser.avatarId = prefs.getString('avatar_id_$_activeUid');
+
       await _initCategories();
 
-      // Baca tugas dari SQLite
+      // Baca tugas & draft milik UID aktif dari SQLite
       final dbTasks = await (_database.select(_database.tasks)
+            ..where((t) => t.userId.equals(_activeUid))
             ..where((t) => t.isDeleted.equals(false))
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .get();
 
-      if (dbTasks.isEmpty) {
-        // First run: seed data awal bahasa Indonesia sesuai referensi Google Stitch & UI
+      if (dbTasks.isEmpty && _activeUid == CloudSyncService.guestUid) {
+        // First run di mode Guest: seed contoh tugas awal agar bisa langsung dicoba
         await _seedInitialTasks();
       } else {
         await _loadTasksFromDb(dbTasks);
@@ -407,6 +484,7 @@ class TaskProvider extends ChangeNotifier {
     final db = _database;
     if (db == null) return;
     _tasks.clear();
+    _drafts.clear();
 
     for (final dbTask in dbTasks) {
       // Ambil subtasks dari SQLite
@@ -435,14 +513,14 @@ class TaskProvider extends ChangeNotifier {
       final cat = _categories.firstWhere(
         (c) => c.id == dbTask.listId,
         orElse: () => _categories.firstWhere(
-          (c) => c.id == 'default-list',
+          (c) => c.id == 'default-list' || c.id.endsWith('_default-list'),
           orElse: () => CategoryModel(id: 'default-list', name: 'Umum', colorHex: '#42BCEB'),
         ),
       );
 
-      _tasks.add(TaskModel(
+      final model = TaskModel(
         taskId: dbTask.id,
-        userId: 'user_001',
+        userId: dbTask.userId,
         title: dbTask.title,
         energyLevel: energy,
         date: date,
@@ -454,6 +532,7 @@ class TaskProvider extends ChangeNotifier {
         categoryName: cat.name,
         categoryColor: cat.colorHex,
         completedAt: dbTask.completedAt,
+        isDraft: dbTask.isDraft,
         subtasks: dbSubtasks
             .map((s) => SubTaskModel(
                   subtaskId: s.id,
@@ -462,7 +541,13 @@ class TaskProvider extends ChangeNotifier {
                   isCompleted: s.isCompleted,
                 ))
             .toList(),
-      ));
+      );
+
+      if (dbTask.isDraft) {
+        _drafts.add(model);
+      } else {
+        _tasks.add(model);
+      }
     }
   }
 
@@ -542,9 +627,11 @@ class TaskProvider extends ChangeNotifier {
       final completed = item['completed'] as bool;
       final listId = (item['listId'] as String?) ?? 'default-list';
 
-      await db.into(db.tasks).insert(
+      await db.into(db.tasks).insertOnConflictUpdate(
         TasksCompanion.insert(
           id: Value(taskId),
+          userId: Value(_activeUid),
+          isDraft: const Value(false),
           title: item['title'] as String,
           description: Value(item['desc'] as String),
           listId: listId,
@@ -559,9 +646,10 @@ class TaskProvider extends ChangeNotifier {
       final subtitles = item['subtasks'] as List<String>;
       final subDone = item['subtasksDone'] as List<bool>;
       for (int i = 0; i < subtitles.length; i++) {
-        await db.into(db.subtasks).insert(
+        await db.into(db.subtasks).insertOnConflictUpdate(
           SubtasksCompanion.insert(
             id: Value('st_${taskId}_$i'),
+            userId: Value(_activeUid),
             taskId: taskId,
             title: subtitles[i],
             isCompleted: Value(subDone[i]),
@@ -572,6 +660,7 @@ class TaskProvider extends ChangeNotifier {
     }
 
     final dbTasks = await (db.select(db.tasks)
+          ..where((t) => t.userId.equals(_activeUid))
           ..where((t) => t.isDeleted.equals(false)))
         .get();
     await _loadTasksFromDb(dbTasks);
@@ -638,9 +727,13 @@ class TaskProvider extends ChangeNotifier {
     ]);
   }
 
-  /// Tambah tugas baru ke SQLite
+  /// Tambah tugas baru atau draft ke SQLite & sinkronkan ke Firestore
   Future<void> addTask(TaskModel task) async {
-    _tasks.insert(0, task);
+    if (task.isDraft) {
+      _drafts.insert(0, task);
+    } else {
+      _tasks.insert(0, task);
+    }
     notifyListeners();
 
     if (_database != null) {
@@ -655,9 +748,11 @@ class TaskProvider extends ChangeNotifier {
         if (task.energyLevel == EnergyLevel.high) priority = 'high';
         if (task.energyLevel == EnergyLevel.chill) priority = 'low';
 
-        await _database.into(_database.tasks).insert(
+        await _database.into(_database.tasks).insertOnConflictUpdate(
           TasksCompanion.insert(
             id: Value(task.taskId),
+            userId: Value(_activeUid),
+            isDraft: Value(task.isDraft),
             title: task.title,
             description: Value(task.notes),
             listId: task.listId,
@@ -668,28 +763,88 @@ class TaskProvider extends ChangeNotifier {
             completedAt: Value(task.completedAt),
           ),
         );
+        await _syncTaskById(task.taskId);
 
         for (int i = 0; i < task.subtasks.length; i++) {
           final s = task.subtasks[i];
-          await _database.into(_database.subtasks).insert(
+          await _database.into(_database.subtasks).insertOnConflictUpdate(
             SubtasksCompanion.insert(
               id: Value(s.subtaskId),
+              userId: Value(_activeUid),
               taskId: task.taskId,
               title: s.title,
               isCompleted: Value(s.isCompleted),
               sortOrder: Value(i),
             ),
           );
+          await _syncSubtaskById(s.subtaskId);
         }
 
-        if (_gamificationService != null) {
+        if (!task.isDraft && _gamificationService != null) {
           _todayRecord = await _gamificationService.updateDailyRecord(dateStr);
           final progress = await _gamificationService.getUserProgress();
           _currentUser.streakCount = progress.currentStreak;
+          await _syncGamification(progress, _todayRecord);
           notifyListeners();
         }
       } catch (e) {
         debugPrint('Error inserting task: $e');
+      }
+    }
+  }
+
+  /// Publikasikan draft menjadi tugas aktif
+  Future<void> publishDraft(String taskId) async {
+    final idx = _drafts.indexWhere((d) => d.taskId == taskId);
+    if (idx == -1) return;
+
+    final draft = _drafts.removeAt(idx);
+    draft.isDraft = false;
+    _tasks.insert(0, draft);
+    notifyListeners();
+
+    if (_database != null) {
+      try {
+        await (_database.update(_database.tasks)..where((t) => t.id.equals(taskId))).write(
+          TasksCompanion(
+            isDraft: const Value(false),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        await _syncTaskById(taskId);
+
+        if (_gamificationService != null) {
+          final dateStr = TaskRepository.formatDate(draft.date);
+          _todayRecord = await _gamificationService.updateDailyRecord(dateStr);
+          final progress = await _gamificationService.getUserProgress();
+          _currentUser.streakCount = progress.currentStreak;
+          await _syncGamification(progress, _todayRecord);
+          notifyListeners();
+        }
+      } catch (e) {
+        debugPrint('Error publishing draft: $e');
+      }
+    }
+  }
+
+  /// Hapus draft (soft-delete + sinkronkan ke cloud)
+  Future<void> deleteDraft(String taskId) async {
+    final idx = _drafts.indexWhere((d) => d.taskId == taskId);
+    if (idx == -1) return;
+    _drafts.removeAt(idx);
+    notifyListeners();
+
+    if (_database != null) {
+      try {
+        await (_database.update(_database.tasks)..where((t) => t.id.equals(taskId))).write(
+          TasksCompanion(
+            isDeleted: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        await _syncTaskById(taskId);
+      } catch (e) {
+        debugPrint('Error deleting draft: $e');
       }
     }
   }
@@ -709,10 +864,13 @@ class TaskProvider extends ChangeNotifier {
               updatedAt: Value(DateTime.now()),
             ),
           );
+          await _syncTaskById(taskId);
 
           if (_gamificationService != null) {
             final dateStr = TaskRepository.formatDate(task.date);
             _todayRecord = await _gamificationService.updateDailyRecord(dateStr);
+            final progress = await _gamificationService.getUserProgress();
+            await _syncGamification(progress, _todayRecord);
             notifyListeners();
           }
         } catch (e) {
@@ -751,6 +909,7 @@ class TaskProvider extends ChangeNotifier {
             updatedAt: Value(DateTime.now()),
           ),
         );
+        await _syncTaskById(taskId);
 
 
         if (newCompleted) {
@@ -769,6 +928,7 @@ class TaskProvider extends ChangeNotifier {
           _currentUser.totalXp = progress.totalXp;
           _currentUser.currentLevel = progress.currentLevel;
           _currentUser.plantLevel = progress.currentLevel;
+          await _syncGamification(progress, _todayRecord);
         }
 
         notifyListeners();
@@ -813,6 +973,7 @@ class TaskProvider extends ChangeNotifier {
             updatedAt: Value(DateTime.now()),
           ),
         );
+        await _syncSubtaskById(subtaskId);
       } catch (e) {
         debugPrint('Error updating subtask: $e');
       }
@@ -843,12 +1004,14 @@ class TaskProvider extends ChangeNotifier {
         await _database.into(_database.subtasks).insert(
           SubtasksCompanion.insert(
             id: Value(subId),
+            userId: Value(_activeUid),
             taskId: taskId,
             title: title,
             isCompleted: const Value(false),
             sortOrder: Value(_tasks[taskIndex].subtasks.length - 1),
           ),
         );
+        await _syncSubtaskById(subId);
       } catch (e) {
         debugPrint('Error adding subtask: $e');
       }
@@ -870,10 +1033,45 @@ class TaskProvider extends ChangeNotifier {
               updatedAt: Value(DateTime.now()),
             ),
           );
+          await _syncTaskById(taskId);
         } catch (e) {
           debugPrint('Error updating task notes: $e');
         }
       }
+    }
+  }
+
+  // ─── Helper sinkronisasi ringan ke Cloud Firestore (aman saat offline) ───
+
+  Future<void> _syncTaskById(String taskId) async {
+    if (_database == null || _syncService == null || _activeUid == CloudSyncService.guestUid) return;
+    final row = await (_database.select(_database.tasks)..where((t) => t.id.equals(taskId))).getSingleOrNull();
+    if (row != null) {
+      await _syncService.pushTask(_activeUid, row);
+    }
+  }
+
+  Future<void> _syncSubtaskById(String subtaskId) async {
+    if (_database == null || _syncService == null || _activeUid == CloudSyncService.guestUid) return;
+    final row = await (_database.select(_database.subtasks)..where((s) => s.id.equals(subtaskId))).getSingleOrNull();
+    if (row != null) {
+      await _syncService.pushSubtask(_activeUid, row);
+    }
+  }
+
+  Future<void> _syncCategoryById(String catId) async {
+    if (_database == null || _syncService == null || _activeUid == CloudSyncService.guestUid) return;
+    final row = await (_database.select(_database.taskLists)..where((c) => c.id.equals(catId))).getSingleOrNull();
+    if (row != null) {
+      await _syncService.pushCategory(_activeUid, row);
+    }
+  }
+
+  Future<void> _syncGamification(UserProgressData progress, DailyRecord? dailyRecord) async {
+    if (_syncService == null || _activeUid == CloudSyncService.guestUid) return;
+    await _syncService.pushUserProgress(_activeUid, progress);
+    if (dailyRecord != null) {
+      await _syncService.pushDailyRecord(_activeUid, dailyRecord);
     }
   }
 }

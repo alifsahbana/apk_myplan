@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// AppColors - Design tokens sesuai DESIGN.md
-/// Blue Gradient Blur + Glassmorphism system
+/// AppColors - MyPlan Unified Color System
+/// Primary Blue (#179FD2) + Secondary Dark Blue (#065A7B)
 class AppColors {
-  // Primary Colors - Blue Palette
+  // Primary Colors - Blue Palette (Existing Identity)
   static const Color brandSky = Color(0xFF42BCEB);           // #42BCEB
-  static const Color brandBlue = Color(0xFF179FD2);          // #179FD2
+  static const Color brandBlue = Color(0xFF179FD2);          // #179FD2 (Primary Blue)
   static const Color brandBlueDark = Color(0xFF087FA8);      // #087FA8
   static const Color brandCyan = Color(0xFF64D5F2);          // #64D5F2
+
+  // Secondary Dark Blue (Harmonious Deep Azure: #164E6B)
+  static const Color secondaryDarkBlue = Color(0xFF164E6B);  // #164E6B
+  static const Color brandBlueDeep = secondaryDarkBlue;
 
   // Gradient Colors
   static const Color gradientStart = Color(0xFFA8E5F8);      // #A8E5F8
@@ -16,20 +20,20 @@ class AppColors {
   static const Color gradientEnd = Color(0xFFD8F2FC);        // #D8F2FC
 
   // Background & Surface
-  static const Color background = Color(0xFFF0F7FC);         // #F0F7FC (ice blue)
+  static const Color background = Color(0xFFF3F8FC);         // #F3F8FC
   static const Color surface = Color(0xFFFFFFFF);            // #FFFFFF
-  static const Color surfaceSoft = Color(0xFFE7F4FA);        // #E7F4FA
-  static const Color surfaceBlueTint = Color(0xFFDDF2FB);    // #DDF2FB
+  static const Color surfaceSoft = Color(0xFFEAF4FA);        // #EAF4FA
+  static const Color surfaceBlueTint = Color(0xFFE1F2FC);    // #E1F2FC
   static const Color cardBg = Color(0xFFFFFFFF);             // Alias untuk surface
 
   // Text Colors
   static const Color textPrimary = Color(0xFF172B3A);        // #172B3A
-  static const Color textSecondary = Color(0xFF5D7484);      // #5D7484
+  static const Color textSecondary = Color(0xFF667987);      // #667987
   static const Color textMuted = Color(0xFF72899A);          // #72899A
 
   // Border
-  static const Color border = Color(0xFFD9E8F0);             // #D9E8F0
-  static const Color borderLight = Color(0xFFECF5FF);        // Light border
+  static const Color border = Color(0xFFE3EDF3);             // #E3EDF3
+  static const Color borderLight = Color(0xFFEDF4FA);        // #EDF4FA
 
   // Status Colors
   static const Color success = Color(0xFF16865C);            // #16865C
@@ -73,22 +77,25 @@ class AppColors {
   static const Color cardSubtle = Color(0xFFF1F4F6);
 }
 
-/// MyPlan App Theme
+/// MyPlan App Theme — Outfit Typography + Clean Modern Minimalist System
 class AppTheme {
   static ThemeData get lightTheme {
+    final baseTextTheme = GoogleFonts.outfitTextTheme();
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.background,
-      
-      // Primary color
+      fontFamily: GoogleFonts.outfit().fontFamily,
+
+      // Primary & Secondary Color Scheme
       primaryColor: AppColors.brandBlue,
-      colorScheme: ColorScheme.light(
+      colorScheme: const ColorScheme.light(
         primary: AppColors.brandBlue,
         onPrimary: Colors.white,
-        primaryContainer: AppColors.brandSky,
-        onPrimaryContainer: AppColors.textPrimary,
-        secondary: AppColors.brandCyan,
+        primaryContainer: AppColors.surfaceBlueTint,
+        onPrimaryContainer: AppColors.secondaryDarkBlue,
+        secondary: AppColors.secondaryDarkBlue,
         onSecondary: Colors.white,
         surface: AppColors.surface,
         onSurface: AppColors.textPrimary,
@@ -96,76 +103,83 @@ class AppTheme {
         onError: Colors.white,
       ),
 
-      // Typography
-      textTheme: TextTheme(
-        headlineLarge: GoogleFonts.plusJakartaSans(
+      // Typography — Outfit (Display/Heading/Section/Card/Button: w500, Body: w400, Caption: w300/w400, Stats: w500/w600)
+      textTheme: baseTextTheme.copyWith(
+        displaySmall: GoogleFonts.outfit(
           fontSize: 26,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
-          height: 1.31,
-          letterSpacing: -0.39,
+          height: 1.25,
+          letterSpacing: -0.4,
         ),
-        headlineMedium: GoogleFonts.plusJakartaSans(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+        headlineLarge: GoogleFonts.outfit(
+          fontSize: 24,
+          fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
-          height: 1.4,
+          height: 1.3,
+          letterSpacing: -0.3,
+        ),
+        headlineMedium: GoogleFonts.outfit(
+          fontSize: 19,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textPrimary,
+          height: 1.35,
           letterSpacing: -0.2,
         ),
-        headlineSmall: GoogleFonts.plusJakartaSans(
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
+        headlineSmall: GoogleFonts.outfit(
+          fontSize: 16.5,
+          fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
-          height: 1.41,
+          height: 1.38,
         ),
-        titleLarge: GoogleFonts.plusJakartaSans(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-        titleMedium: GoogleFonts.plusJakartaSans(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-        titleSmall: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-        bodyLarge: GoogleFonts.plusJakartaSans(
+        titleLarge: GoogleFonts.outfit(
           fontSize: 16,
           fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
-          height: 1.5,
         ),
-        bodyMedium: GoogleFonts.plusJakartaSans(
+        titleMedium: GoogleFonts.outfit(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textPrimary,
+        ),
+        titleSmall: GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textPrimary,
+        ),
+        bodyLarge: GoogleFonts.outfit(
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textPrimary,
+          height: 1.48,
+        ),
+        bodyMedium: GoogleFonts.outfit(
           fontSize: 14,
           fontWeight: FontWeight.w400,
           color: AppColors.textSecondary,
-          height: 1.43,
+          height: 1.45,
         ),
-        bodySmall: GoogleFonts.plusJakartaSans(
-          fontSize: 13,
+        bodySmall: GoogleFonts.outfit(
+          fontSize: 12.5,
           fontWeight: FontWeight.w400,
           color: AppColors.textMuted,
           height: 1.38,
         ),
-        labelLarge: GoogleFonts.plusJakartaSans(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
+        labelLarge: GoogleFonts.outfit(
+          fontSize: 14.5,
+          fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
         ),
-        labelMedium: GoogleFonts.plusJakartaSans(
+        labelMedium: GoogleFonts.outfit(
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
         ),
-        labelSmall: GoogleFonts.plusJakartaSans(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-          letterSpacing: 0.22,
+        labelSmall: GoogleFonts.outfit(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textMuted,
+          letterSpacing: 0.2,
         ),
       ),
 
@@ -173,11 +187,12 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+        titleTextStyle: GoogleFonts.outfit(
+          fontSize: 19,
+          fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
         ),
       ),
@@ -187,16 +202,70 @@ class AppTheme {
         color: AppColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: const BorderSide(
-            color: AppColors.border,
-            width: 0.5,
+            color: AppColors.borderLight,
+            width: 1,
           ),
         ),
         margin: EdgeInsets.zero,
       ),
 
-      dividerColor: AppColors.border,
+      // Dialogs & Bottom Sheets
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+
+      // Buttons
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.secondaryDarkBlue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          textStyle: GoogleFonts.outfit(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w500,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.secondaryDarkBlue,
+          side: const BorderSide(color: AppColors.border),
+          textStyle: GoogleFonts.outfit(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.brandBlueDark,
+          textStyle: GoogleFonts.outfit(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+
+      dividerColor: AppColors.borderLight,
     );
   }
 }
