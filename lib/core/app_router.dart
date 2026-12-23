@@ -171,7 +171,7 @@ class _MainShellState extends State<MainShell> {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.secondaryDarkBlue.withValues(alpha: 0.05),
+              color: AppColors.brandBlue.withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, -4),
             ),

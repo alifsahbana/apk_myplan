@@ -102,7 +102,7 @@ class LanguageTogglePill extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: isId ? AppColors.secondaryDarkBlue : Colors.transparent,
+                color: isId ? AppColors.brandBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
@@ -117,7 +117,7 @@ class LanguageTogglePill extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: !isId ? AppColors.secondaryDarkBlue : Colors.transparent,
+                color: !isId ? AppColors.brandBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(

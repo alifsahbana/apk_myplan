@@ -38,7 +38,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: AppColors.primaryDark,
+              primary: AppColors.brandBlue,
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: AppColors.textPrimary,
@@ -64,7 +64,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: AppColors.primaryDark,
+              primary: AppColors.brandBlue,
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: AppColors.textPrimary,
@@ -317,14 +317,14 @@ class _AddTaskModalState extends State<AddTaskModal> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.add_rounded, size: 15, color: AppColors.secondaryDarkBlue),
+                              const Icon(Icons.add_rounded, size: 15, color: AppColors.brandBlue),
                               const SizedBox(width: 4),
                               Text(
                                 AppLocalizations.tr('addBtn', lang),
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.secondaryDarkBlue,
+                                  color: AppColors.brandBlue,
                                 ),
                               ),
                             ],
@@ -426,7 +426,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       icon: Icon(
                         Icons.calendar_today_rounded,
                         size: 16,
-                        color: _selectedDate != null ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
+                        color: _selectedDate != null ? AppColors.brandBlue : AppColors.textSecondary,
                       ),
                       label: Text(
                         _selectedDate != null
@@ -457,7 +457,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       icon: Icon(
                         Icons.access_time_rounded,
                         size: 16,
-                        color: _selectedTime != null ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
+                        color: _selectedTime != null ? AppColors.brandBlue : AppColors.textSecondary,
                       ),
                       label: Text(
                         _selectedTime != null
@@ -573,7 +573,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                             ),
                             child: Text(
                               '${_subtaskControllers.length}',
-                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.secondaryDarkBlue),
+                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.brandBlue),
                             ),
                           ),
                         ],
@@ -588,14 +588,14 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.add_rounded, size: 15, color: AppColors.secondaryDarkBlue),
+                          const Icon(Icons.add_rounded, size: 15, color: AppColors.brandBlue),
                           const SizedBox(width: 3),
                           Text(
                             AppLocalizations.tr('addSubtask', lang),
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.secondaryDarkBlue,
+                              color: AppColors.brandBlue,
                             ),
                           ),
                         ],
@@ -675,13 +675,13 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 child: ElevatedButton(
                   onPressed: _saveTask,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.secondaryDarkBlue,
+                    backgroundColor: AppColors.brandBlue,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                     elevation: 1,
-                    shadowColor: AppColors.secondaryDarkBlue.withValues(alpha: 0.3),
+                    shadowColor: AppColors.brandBlue.withValues(alpha: 0.3),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -717,7 +717,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.secondaryDarkBlue,
+                    foregroundColor: AppColors.brandBlue,
                     side: const BorderSide(color: AppColors.border, width: 1.2),
                     backgroundColor: AppColors.surfaceBlueTint.withValues(alpha: 0.5),
                     shape: RoundedRectangleBorder(
@@ -773,7 +773,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
-              color: isSelected ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
+              color: isSelected ? AppColors.brandBlue : AppColors.textSecondary,
             ),
           ),
         ),

@@ -4,35 +4,33 @@ import 'package:flutter/material.dart';
 /// 
 /// Sistem warna blue gradient blur + glassmorphism
 class AppColors {
-  // Primary Colors - Blue Palette (Existing Identity)
-  static const Color brandSky = Color(0xFF42BCEB);           // #42BCEB
-  static const Color brandBlue = Color(0xFF179FD2);          // #179FD2 (Primary Blue)
-  static const Color brandBlueDark = Color(0xFF087FA8);      // #087FA8
-  static const Color brandCyan = Color(0xFF64D5F2);          // #64D5F2
+  // Primary Brand Color (#2087D5)
+  static const Color brandBlue = Color(0xFF2087D5);          // #2087D5 (Primary Blue)
+  static const Color brandSky = Color(0xFF2087D5);           // Alias to #2087D5
+  static const Color brandBlueDark = Color(0xFF2087D5);      // Alias to #2087D5
+  static const Color brandCyan = Color(0xFF2087D5);          // Alias to #2087D5
+  static const Color secondaryDarkBlue = Color(0xFF2087D5);  // Alias to #2087D5 (no navy)
+  static const Color brandBlueDeep = Color(0xFF2087D5);      // Alias to #2087D5
 
-  // Secondary Dark Blue (Harmonious Deep Azure: #164E6B)
-  static const Color secondaryDarkBlue = Color(0xFF164E6B);  // #164E6B
-  static const Color brandBlueDeep = secondaryDarkBlue;
-
-  // Gradient Colors
-  static const Color gradientStart = Color(0xFFA8E5F8);      // #A8E5F8
-  static const Color gradientMiddle = Color(0xFF63C8EF);     // #63C8EF
-  static const Color gradientEnd = Color(0xFFD8F2FC);        // #D8F2FC
+  // Gradient Colors (kept for backward compatibility, mapped to flat primary/tint)
+  static const Color gradientStart = Color(0xFFE6F2FC);
+  static const Color gradientMiddle = Color(0xFF2087D5);
+  static const Color gradientEnd = Color(0xFFF7FAFC);
 
   // Background & Surface
-  static const Color background = Color(0xFFF3F8FC);         // #F3F8FC
+  static const Color background = Color(0xFFF7FAFC);         // #F7FAFC
   static const Color surface = Color(0xFFFFFFFF);            // #FFFFFF
-  static const Color surfaceSoft = Color(0xFFEAF4FA);        // #EAF4FA
-  static const Color surfaceBlueTint = Color(0xFFE1F2FC);    // #E1F2FC
+  static const Color surfaceSoft = Color(0xFFF0F6FB);        // Soft tint of #2087D5
+  static const Color surfaceBlueTint = Color(0xFFE6F2FC);    // Light tint of #2087D5
 
   // Text Colors
-  static const Color textPrimary = Color(0xFF172B3A);        // #172B3A
-  static const Color textSecondary = Color(0xFF667987);      // #667987
-  static const Color textMuted = Color(0xFF72899A);          // #72899A
+  static const Color textPrimary = Color(0xFF263238);        // #263238
+  static const Color textSecondary = Color(0xFF718096);      // #718096
+  static const Color textMuted = Color(0xFF718096);          // #718096
 
   // Border
-  static const Color border = Color(0xFFE3EDF3);             // #E3EDF3
-  static const Color borderLight = Color(0xFFEDF4FA);        // #EDF4FA
+  static const Color border = Color(0xFFE8EEF3);             // #E8EEF3
+  static const Color borderLight = Color(0xFFE8EEF3);        // #E8EEF3
 
   // Status Colors
   static const Color success = Color(0xFF16865C);            // #16865C
@@ -41,15 +39,15 @@ class AppColors {
 
   // Gamification Colors
   static const Color streak = Color(0xFFF28C45);             // #F28C45 (Orange)
-  static const Color xp = Color(0xFF258CCB);                 // #258CCB (Blue)
-  static const Color level = Color(0xFF3478D4);              // #3478D4 (Blue)
+  static const Color xp = Color(0xFF2087D5);                 // #2087D5 (Primary Blue)
+  static const Color level = Color(0xFF2087D5);              // #2087D5 (Primary Blue)
   static const Color achievement = Color(0xFFD49A24);        // #D49A24 (Gold)
   static const Color reward = Color(0xFF8C70D6);             // #8C70D6 (Purple)
 
   // Aliases for easier use
-  static const Color primaryDark = brandBlueDark;
+  static const Color primaryDark = brandBlue;
   static const Color primary = brandBlue;
-  static const Color primaryLight = brandSky;
+  static const Color primaryLight = surfaceBlueTint;
 }
 
 /// Typography tokens dengan font Outfit

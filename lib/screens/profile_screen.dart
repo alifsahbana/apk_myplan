@@ -52,21 +52,17 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // ─── User Profile Card with Blue Gradient (DESIGN.md) ───
+            // ─── User Profile Card (Flat Primary Blue) ───
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.secondaryDarkBlue, AppColors.brandBlue],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: AppColors.brandBlue,
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.25),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
+                    color: AppColors.brandBlue.withValues(alpha: 0.18),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
@@ -251,7 +247,7 @@ class ProfileScreen extends StatelessWidget {
                         ? 'of ${taskProv.todayTasks.length} today'
                         : 'dari ${taskProv.todayTasks.length} hari ini',
                     icon: Icons.today_rounded,
-                    iconColor: AppColors.secondaryDarkBlue,
+                    iconColor: AppColors.brandBlue,
                   ),
                 ),
               ],
@@ -347,7 +343,7 @@ class ProfileScreen extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.secondaryDarkBlue,
+                          color: AppColors.brandBlue,
                         ),
                       ),
                     ),
@@ -358,7 +354,7 @@ class ProfileScreen extends StatelessWidget {
                   icon: const Icon(Icons.add, size: 16),
                   label: Text(AppLocalizations.tr('addBtn', lang), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.secondaryDarkBlue,
+                    foregroundColor: AppColors.brandBlue,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
                 ),
@@ -465,7 +461,7 @@ class ProfileScreen extends StatelessWidget {
                         color: AppColors.surfaceSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.language, color: AppColors.secondaryDarkBlue, size: 20),
+                      child: const Icon(Icons.language, color: AppColors.brandBlue, size: 20),
                     ),
                     title: Text(AppLocalizations.tr('language', lang), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     subtitle: Text(langProv.isIndonesian ? 'Bahasa Indonesia' : 'English', style: const TextStyle(fontSize: 12)),
@@ -502,7 +498,7 @@ class ProfileScreen extends StatelessWidget {
                         color: AppColors.surfaceSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.info_outline, color: AppColors.secondaryDarkBlue, size: 20),
+                      child: const Icon(Icons.info_outline, color: AppColors.brandBlue, size: 20),
                     ),
                     title: Text(AppLocalizations.tr('aboutApp', lang), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     subtitle: Text(lang == 'en' ? 'Version 1.0.0 • Personal Productivity Planner' : 'Versi 1.0.0 • Personal Productivity Planner', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
@@ -566,7 +562,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           child: const Icon(
                             Icons.face_retouching_natural_rounded,
-                            color: AppColors.secondaryDarkBlue,
+                            color: AppColors.brandBlue,
                             size: 20,
                           ),
                         ),
@@ -610,7 +606,7 @@ class ProfileScreen extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.8,
-                        color: AppColors.secondaryDarkBlue,
+                        color: AppColors.brandBlue,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -634,7 +630,7 @@ class ProfileScreen extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.8,
-                        color: AppColors.secondaryDarkBlue,
+                        color: AppColors.brandBlue,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -672,7 +668,7 @@ class ProfileScreen extends StatelessWidget {
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.secondaryDarkBlue,
+                          foregroundColor: AppColors.brandBlue,
                           side: const BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -768,7 +764,7 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: isSelected ? FontWeight.w500 : FontWeight.w500,
-                  color: isSelected ? AppColors.secondaryDarkBlue : AppColors.textSecondary,
+                  color: isSelected ? AppColors.brandBlue : AppColors.textSecondary,
                 ),
               ),
             ],
@@ -797,7 +793,7 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.surfaceBlueTint,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.cloud_sync_outlined, color: AppColors.secondaryDarkBlue, size: 20),
+                  child: const Icon(Icons.cloud_sync_outlined, color: AppColors.brandBlue, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -842,7 +838,7 @@ class ProfileScreen extends StatelessWidget {
                   style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.secondaryDarkBlue,
+                  backgroundColor: AppColors.brandBlue,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -913,7 +909,7 @@ class ProfileScreen extends StatelessWidget {
                     style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.secondaryDarkBlue,
+                    foregroundColor: AppColors.brandBlue,
                     side: const BorderSide(color: AppColors.border),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1161,7 +1157,7 @@ class ProfileScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.secondaryDarkBlue,
+                  color: AppColors.brandBlue,
                 ),
               ),
             ),
@@ -1178,7 +1174,7 @@ class ProfileScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.secondaryDarkBlue,
+                  color: AppColors.brandBlue,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -1209,7 +1205,7 @@ class ProfileScreen extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.surfaceBlueTint,
-                  foregroundColor: AppColors.secondaryDarkBlue,
+                  foregroundColor: AppColors.brandBlue,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -1249,7 +1245,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: const Icon(
               Icons.person_outline_rounded,
-              color: AppColors.secondaryDarkBlue,
+              color: AppColors.brandBlue,
               size: 17,
             ),
           ),
@@ -1374,7 +1370,7 @@ class ProfileScreen extends StatelessWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.secondaryDarkBlue,
+                backgroundColor: AppColors.brandBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(AppLocalizations.tr('update', lang), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
@@ -1542,7 +1538,7 @@ class ProfileScreen extends StatelessWidget {
               icon: const Icon(Icons.copy, size: 16),
               label: Text(AppLocalizations.tr('copyText', lang)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.secondaryDarkBlue,
+                foregroundColor: AppColors.brandBlue,
                 side: const BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -1558,7 +1554,7 @@ class ProfileScreen extends StatelessWidget {
               icon: const Icon(Icons.share, size: 16, color: Colors.white),
               label: Text(AppLocalizations.tr('share', lang), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.secondaryDarkBlue,
+                backgroundColor: AppColors.brandBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -1726,7 +1722,7 @@ class ProfileScreen extends StatelessWidget {
                             child: const Icon(
                               Icons.military_tech_rounded,
                               size: 17,
-                              color: AppColors.secondaryDarkBlue,
+                              color: AppColors.brandBlue,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1757,7 +1753,7 @@ class ProfileScreen extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.secondaryDarkBlue,
+                          color: AppColors.brandBlue,
                         ),
                       ),
                     ),
@@ -1776,9 +1772,7 @@ class ProfileScreen extends StatelessWidget {
                       widthFactor: overallRatio.clamp(0.0, 1.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.brandBlue, AppColors.secondaryDarkBlue],
-                          ),
+                          color: AppColors.brandBlue,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -1942,7 +1936,7 @@ class ProfileScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w500,
-                                  color: AppColors.secondaryDarkBlue,
+                                  color: AppColors.brandBlue,
                                 ),
                               ),
                             ],
@@ -2157,7 +2151,7 @@ class ProfileScreen extends StatelessWidget {
                         const Icon(
                           Icons.info_outline_rounded,
                           size: 14,
-                          color: AppColors.secondaryDarkBlue,
+                          color: AppColors.brandBlue,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -2204,7 +2198,7 @@ class ProfileScreen extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.secondaryDarkBlue,
+                              color: AppColors.brandBlue,
                             ),
                           ),
                         ],
@@ -2241,7 +2235,7 @@ class ProfileScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.secondaryDarkBlue,
+                    backgroundColor: AppColors.brandBlue,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(

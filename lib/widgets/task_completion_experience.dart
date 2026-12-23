@@ -178,17 +178,13 @@ class _ConfirmationDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Header Gradasi Biru
+            // Header Biru Flat
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFA8E5F8), Color(0xFF42BCEB)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: const BoxDecoration(
+                color: AppColors.brandBlue,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: Column(
                 children: [
@@ -196,12 +192,12 @@ class _ConfirmationDialog extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: Colors.white.withValues(alpha: 0.92),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.task_alt_rounded,
-                      color: Color(0xFF087FA8),
+                      color: AppColors.brandBlue,
                       size: 32,
                     ),
                   ),
@@ -603,11 +599,7 @@ class _AppreciationDialogState extends State<_AppreciationDialog>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF52C41A), Color(0xFF73D13D)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: AppColors.success,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -700,16 +692,12 @@ class _AppreciationDialogState extends State<_AppreciationDialog>
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF42BCEB), Color(0xFF087FA8)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppColors.brandBlue,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.brandBlue.withValues(alpha: 0.4),
-                      blurRadius: 16,
+                      color: AppColors.brandBlue.withValues(alpha: 0.3),
+                      blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],

@@ -87,32 +87,12 @@ class _SplashScreenState extends State<SplashScreen>
     const brandSplashBlue = Color(0xFF2087D5);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.secondaryDarkBlue : Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1A2530) : Colors.white,
       body: FadeTransition(
         opacity: _bgFade,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Subtle bottom wave glow matching reference
-            Positioned(
-              left: -60,
-              right: -60,
-              bottom: -110,
-              child: Container(
-                height: 260,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [
-                      brandSplashBlue.withValues(alpha: isDark ? 0.35 : 0.12),
-                      AppColors.brandCyan.withValues(alpha: isDark ? 0.18 : 0.06),
-                      Colors.transparent,
-                    ],
-                    radius: 0.9,
-                  ),
-                ),
-              ),
-            ),
-
             // Centered Branding
             SafeArea(
               child: Center(

@@ -167,7 +167,7 @@ class _AddCategoryDialogState extends State<_AddCategoryDialog> {
         ElevatedButton(
           onPressed: _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.secondaryDarkBlue,
+            backgroundColor: AppColors.brandBlue,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           child: Text(

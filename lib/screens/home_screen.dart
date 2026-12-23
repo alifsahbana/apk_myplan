@@ -75,44 +75,6 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          // ─── Ambient Blue Blur Glow (DESIGN.md) ───
-          Positioned(
-            top: -60,
-            left: -40,
-            child: Container(
-              width: 240,
-              height: 240,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.gradientStart.withValues(alpha: 0.5),
-                    AppColors.gradientMiddle.withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 20,
-            right: -50,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.brandCyan.withValues(alpha: 0.35),
-                    AppColors.gradientEnd.withValues(alpha: 0.1),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
           // ─── Main Content ───
           SafeArea(
             child: ListView(
@@ -180,14 +142,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.drafts_outlined, size: 13, color: AppColors.secondaryDarkBlue),
+                                  const Icon(Icons.drafts_outlined, size: 13, color: AppColors.brandBlue),
                                   const SizedBox(width: 3),
                                   Text(
                                     '${taskProv.drafts.length}',
                                     style: const TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w500,
-                                      color: AppColors.secondaryDarkBlue,
+                                      color: AppColors.brandBlue,
                                     ),
                                   ),
                                 ],
@@ -211,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.secondaryDarkBlue,
+                                color: AppColors.brandBlue,
                               ),
                             ),
                           ),
@@ -223,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           borderColor: AppColors.border,
                           borderWidth: 1.2,
                           fallbackBgColor: AppColors.surfaceSoft,
-                          fallbackIconColor: AppColors.secondaryDarkBlue,
+                          fallbackIconColor: AppColors.brandBlue,
                         ),
                       ],
                     ),
@@ -241,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: AppColors.surfaceSoft,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.wb_sunny_rounded, size: 14, color: AppColors.secondaryDarkBlue),
+                      child: const Icon(Icons.wb_sunny_rounded, size: 14, color: AppColors.brandBlue),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -273,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 6),
                           Text(
                             AppLocalizations.tr('productiveDay', lang),
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.secondaryDarkBlue),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.brandBlue),
                           ),
                         ],
                       ),
@@ -311,7 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     border: Border.all(color: AppColors.border, width: 0.9),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.secondaryDarkBlue.withValues(alpha: 0.05),
+                        color: AppColors.brandBlue.withValues(alpha: 0.05),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -401,7 +363,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.secondaryDarkBlue,
+                                    color: AppColors.brandBlue,
                                   ),
                                 ),
                               ],
@@ -437,7 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.secondaryDarkBlue,
+                              color: AppColors.brandBlue,
                             ),
                           ),
                         ],
@@ -465,9 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                           child: Container(
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [AppColors.brandBlue, AppColors.brandCyan],
-                              ),
+                              color: AppColors.brandBlue,
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
@@ -498,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
-                                color: remainingForStreak > 0 ? AppColors.secondaryDarkBlue : AppColors.success,
+                                color: remainingForStreak > 0 ? AppColors.brandBlue : AppColors.success,
                               ),
                             ),
                           ),
@@ -631,7 +591,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // ─── KELOMPOK 2: HARI INI ───
                 Row(
                   children: [
-                    const Icon(Icons.today, size: 19, color: AppColors.secondaryDarkBlue),
+                    const Icon(Icons.today, size: 19, color: AppColors.brandBlue),
                     const SizedBox(width: 6),
                     Text(
                       AppLocalizations.tr('todaySection', lang),
@@ -653,7 +613,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.secondaryDarkBlue,
+                          color: AppColors.brandBlue,
                         ),
                       ),
                     ),
@@ -693,7 +653,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // ─── KELOMPOK 3: AKAN DATANG ───
                 Row(
                   children: [
-                    const Icon(Icons.upcoming_outlined, size: 19, color: AppColors.secondaryDarkBlue),
+                    const Icon(Icons.upcoming_outlined, size: 19, color: AppColors.brandBlue),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -799,17 +759,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.brandBlue, AppColors.secondaryDarkBlue],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppColors.brandBlue,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.secondaryDarkBlue.withValues(alpha: 0.28),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+                      color: AppColors.brandBlue.withValues(alpha: 0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
                     ),
                   ],
                 ),
@@ -841,14 +797,14 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.add_rounded, size: 15, color: AppColors.secondaryDarkBlue),
+            const Icon(Icons.add_rounded, size: 15, color: AppColors.brandBlue),
             const SizedBox(width: 4),
             Text(
               label,
               style: const TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: AppColors.secondaryDarkBlue,
+                color: AppColors.brandBlue,
               ),
             ),
           ],
@@ -871,15 +827,15 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.secondaryDarkBlue : Colors.white,
+          color: isSelected ? AppColors.brandBlue : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.secondaryDarkBlue : AppColors.border,
+            color: isSelected ? AppColors.brandBlue : AppColors.border,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.2),
+                    color: AppColors.brandBlue.withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -922,7 +878,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.secondaryDarkBlue,
+                    color: isSelected ? Colors.white : AppColors.brandBlue,
                   ),
                 ),
               ),
@@ -1161,7 +1117,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w500,
-                                        color: AppColors.secondaryDarkBlue,
+                                        color: AppColors.brandBlue,
                                       ),
                                     ),
                                   ],
@@ -1249,7 +1205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      const Icon(Icons.drafts_outlined, color: AppColors.secondaryDarkBlue, size: 22),
+                      const Icon(Icons.drafts_outlined, color: AppColors.brandBlue, size: 22),
                       const SizedBox(width: 8),
                       Text(
                         isEn ? 'Saved Drafts (${drafts.length})' : 'Draft Tugas (${drafts.length})',
@@ -1357,7 +1313,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                                         ),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.secondaryDarkBlue,
+                                          backgroundColor: AppColors.brandBlue,
                                           foregroundColor: Colors.white,
                                           elevation: 0,
                                           padding: const EdgeInsets.symmetric(vertical: 8),

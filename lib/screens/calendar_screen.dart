@@ -98,7 +98,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: AppColors.secondaryDarkBlue,
+              primary: AppColors.brandBlue,
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: AppColors.textPrimary,
@@ -212,7 +212,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: Text(
                       locale == 'en' ? '${tasksForSelectedDate.length} tasks' : '${tasksForSelectedDate.length} tugas',
                       style: const TextStyle(
-                        color: AppColors.secondaryDarkBlue,
+                        color: AppColors.brandBlue,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -240,7 +240,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.calendar_month_rounded, size: 15, color: AppColors.secondaryDarkBlue),
+                            const Icon(Icons.calendar_month_rounded, size: 15, color: AppColors.brandBlue),
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
@@ -255,7 +255,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ),
                             ),
                             const SizedBox(width: 2),
-                            const Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: AppColors.secondaryDarkBlue),
+                            const Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: AppColors.brandBlue),
                           ],
                         ),
                       ),
@@ -286,7 +286,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.secondaryDarkBlue,
+                            color: AppColors.brandBlue,
                           ),
                         ),
                       ),
@@ -302,16 +302,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: _isMonthView ? AppColors.secondaryDarkBlue : Colors.white,
+                        color: _isMonthView ? AppColors.brandBlue : Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: _isMonthView ? AppColors.secondaryDarkBlue : AppColors.borderLight,
+                          color: _isMonthView ? AppColors.brandBlue : AppColors.borderLight,
                         ),
                       ),
                       child: Icon(
                         _isMonthView ? Icons.view_week_outlined : Icons.calendar_view_month_rounded,
                         size: 18,
-                        color: _isMonthView ? Colors.white : AppColors.secondaryDarkBlue,
+                        color: _isMonthView ? Colors.white : AppColors.brandBlue,
                       ),
                     ),
                   ),
@@ -355,14 +355,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.secondaryDarkBlue
+                              ? AppColors.brandBlue
                               : isToday
                                   ? AppColors.surfaceBlueTint
                                   : Colors.white,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.secondaryDarkBlue
+                                ? AppColors.brandBlue
                                 : isToday
                                     ? AppColors.brandBlue
                                     : AppColors.borderLight,
@@ -371,7 +371,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: AppColors.secondaryDarkBlue.withValues(alpha: 0.25),
+                                    color: AppColors.brandBlue.withValues(alpha: 0.25),
                                     blurRadius: 8,
                                     offset: const Offset(0, 4),
                                   ),
@@ -725,7 +725,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.borderLight),
         ),
-        child: Icon(icon, size: 18, color: AppColors.secondaryDarkBlue),
+        child: Icon(icon, size: 18, color: AppColors.brandBlue),
       ),
     );
   }
@@ -811,7 +811,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   duration: const Duration(milliseconds: 160),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.secondaryDarkBlue
+                        ? AppColors.brandBlue
                         : isToday
                             ? AppColors.surfaceBlueTint
                             : Colors.transparent,

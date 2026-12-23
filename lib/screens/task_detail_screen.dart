@@ -416,7 +416,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           IconButton(
             icon: const Icon(
               Icons.edit_outlined,
-              color: AppColors.secondaryDarkBlue,
+              color: AppColors.brandBlue,
             ),
             tooltip: lang == 'en' ? 'Edit task' : 'Edit tugas',
             onPressed: () => _showEditTaskSheet(context, lang),
@@ -688,7 +688,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.timer_outlined, size: 18, color: AppColors.secondaryDarkBlue),
+                      const Icon(Icons.timer_outlined, size: 18, color: AppColors.brandBlue),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -705,7 +705,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.secondaryDarkBlue,
+                          color: AppColors.brandBlue,
                         ),
                       ),
                     ],
@@ -736,7 +736,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: _focusTotalSeconds == mins * 60
-                                    ? AppColors.secondaryDarkBlue
+                                    ? AppColors.brandBlue
                                     : AppColors.textSecondary,
                               ),
                             ),
@@ -757,7 +757,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           style: const TextStyle(fontSize: 12.5),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _isFocusRunning ? AppColors.brandBlue : AppColors.secondaryDarkBlue,
+                          backgroundColor: _isFocusRunning ? AppColors.brandBlue : AppColors.brandBlue,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
                       ),
@@ -988,14 +988,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.add, size: 18, color: AppColors.secondaryDarkBlue),
+                      const Icon(Icons.add, size: 18, color: AppColors.brandBlue),
                       const SizedBox(width: 6),
                       Text(
                         AppLocalizations.tr('addSubtaskBtn', lang),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.secondaryDarkBlue,
+                          color: AppColors.brandBlue,
                         ),
                       ),
                     ],
