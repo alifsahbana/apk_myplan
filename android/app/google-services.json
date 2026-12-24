@@ -41,6 +41,43 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:899698863765:android:79d9f0ff1154629dd0759c",
+        "android_client_info": {
+          "package_name": "com.todolistreal.myplan"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "899698863765-fi9h1a2l9tqmpb8osbu8ern5dv6vrr9v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.todolistreal.myplan",
+            "certificate_hash": "43f54990421043300898f5735c5e3713dcd6aff8"
+          }
+        },
+        {
+          "client_id": "899698863765-5nl33hnljkjtakprcrjp0f80gn1umv04.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfBcSseegKefFEv5-dQdUNwbS43rdGrto"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "899698863765-5nl33hnljkjtakprcrjp0f80gn1umv04.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

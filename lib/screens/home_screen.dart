@@ -113,10 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Transform.translate(
-                              offset: const Offset(0, 3.5),
+                              offset: const Offset(0, 2.5),
                               child: Image.asset(
                                 'assets/images/wordmark_myplan.png',
-                                height: 26,
+                                height: 21,
                                 fit: BoxFit.contain,
                               ),
                             ),

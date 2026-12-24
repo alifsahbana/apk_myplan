@@ -203,8 +203,8 @@ class ProfileScreen extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: levelProgress.clamp(0.0, 1.0),
                             minHeight: 8,
-                            backgroundColor: Colors.white.withValues(alpha: 0.2),
-                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.brandCyan),
+                            backgroundColor: Colors.white.withValues(alpha: 0.25),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         ),
                       ],
